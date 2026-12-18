@@ -1,0 +1,11 @@
+/* A readable course within a course, no giant vertical catalogue. */
+.topic-path{max-width:680px!important;width:100%;margin:auto;gap:12px}
+.path-rows{display:grid;grid-template-columns:1fr;gap:9px}
+.path-row.topic{min-height:67px}.topic-path .topic-head h1{font-size:clamp(23px,5.5vw,32px);line-height:1.15}
+.topic-path .topic-head .muted{font-size:15px}.topic-path>.progress{height:6px}
+.dialogue-bubble{position:relative;display:grid;gap:10px;text-align:center;padding:16px;background:#282c46;border:1px solid #65628b;border-radius:20px;align-items:center}
+.dialogue-bubble .pulse-orb{margin:auto}.dialogue-bubble .phrase{font-size:clamp(20px,5vw,28px)}
+.garden-art{display:flex;align-items:center;justify-content:center;gap:12px;font-size:32px}.memory-garden{max-width:530px!important}
+#app>.dashboard-v9{width:min(100%,680px);margin-inline:auto}
+@media(max-width:600px){.topic-path{gap:8px}.path-row.topic{min-height:61px}.topic-path .topic-head{padding:9px}.topic-path .topic-head .tile-art{width:44px;height:44px;font-size:27px}.topic-path .topic-head .muted{font-size:14px}.topic-path .course-pager .ghost{min-height:39px}.topic-path>.secondary,.topic-path>.ghost{min-height:40px;padding-block:7px}.dialogue-bubble{padding:9px;gap:5px}}
+@media(max-height:700px) and (max-width:600px){.topic-path{gap:6px}.path-row.topic{min-height:57px}.topic-path .topic-head h1{font-size:21px}.path-rows{gap:6px}.topic-path>.secondary,.topic-path>.ghost{min-height:36px;padding:5px}.dialogue-bubble .pulse-orb{width:26px;height:26px}}
