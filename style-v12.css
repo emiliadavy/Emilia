@@ -1,0 +1,7 @@
+.avatar-art.avatar-v11.portrait-art{background:#101423!important}
+.real-wardrobe{position:absolute;inset:0;display:block;background-image:var(--wardrobe-atlas);background-repeat:no-repeat;background-size:400% 200%;background-color:#101423}
+.real-wardrobe img{display:block;width:100%;height:100%;object-fit:contain}
+.avatar-v11-screen .avatar-art.big{width:clamp(128px,38vw,180px);height:clamp(128px,38vw,180px)}
+@media(max-height:700px) and (max-width:600px){.avatar-v11-screen .avatar-art.big{width:110px;height:110px}}
+.path-row.recommended-lesson{border-color:#a1c56f;background:linear-gradient(115deg,#273d37,#252c43)}
+.topic-path>button.secondary.full{min-height:44px;font-size:14px;white-space:normal;overflow-wrap:anywhere}
