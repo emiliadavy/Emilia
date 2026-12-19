@@ -89,15 +89,15 @@ function wardrobeRaster(id,p){
   if(p.outfit&&humanPalette(id,'outfit')[p.outfit])paintV12(d,i,h,s,l,garment*top,humanPalette(id,'outfit')[p.outfit],p.outfit===5?-.035:0);
   // Skin coverage includes the face, neck, hands and ankles, not merely a face oval.
   // The warm scarf is excluded by the hand-zone and face-zone limits.
-  const skinTone=hueWeightV12(h,26,34)*smoothV12(.17,.30,s)*smoothV12(.14,.28,l);
-  const face=(1-smoothV12(.105,.142,dx))*smoothV12(.015,.055,v)*(1-smoothV12(p.accessory===2?.165:.245,p.accessory===2?.195:.285,v));
-  const hands=smoothV12(.09,.125,dx)*(1-smoothV12(.20,.24,dx))*smoothV12(.285,.33,v)*(1-smoothV12(.46,.51,v));
-  const ankle=smoothV12(.79,.82,v)*(1-smoothV12(.87,.90,v));
-  if(p.skin!==1&&[0,2,3].includes(p.skin))shadeV12(d,i,h,s,l,skinTone*Math.max(face,hands,ankle),{0:.13,2:-.115,3:-.23}[p.skin],p.skin===0?.8:1.04);
-  const hairRegion=(1-smoothV12(.22,.255,v))*smoothV12(.012,.035,v)*(1-smoothV12(.22,.26,dx));
-  const hairHue=hueWeightV12(h,22,44)*smoothV12(.095,.22,s)*(1-smoothV12(.33,.51,l));
-  const faceExclusion=1-(1-smoothV12(.093,.134,dx))*smoothV12(.06,.095,v)*(1-smoothV12(.18,.22,v));
-  if(p.hair!==1&&humanPalette(id,'hair')[p.hair])paintV12(d,i,h,s,l,hairRegion*hairHue*faceExclusion,humanPalette(id,'hair')[p.hair],p.hair===2?.13:p.hair===0||p.hair===3?-.05:0);
+  const skinTone=hueWeightV12(h,23,29)*smoothV12(.12,.25,s)*smoothV12(.13,.25,l);
+  const face=(1-smoothV12(.105,.155,dx))*smoothV12(.035,.06,v)*(1-smoothV12(p.accessory===2?.210:.255,p.accessory===2?.243:.292,v));
+  const handWindow=smoothV12(.27,.30,v)*(1-smoothV12(.485,.525,v));const hands=handWindow*(1-smoothV12(.235,.275,dx))*(p.accessory===2?(dx>.115?1:1-smoothV12(.27,.32,v)):1);
+  const ankle=smoothV12(.76,.80,v)*(1-smoothV12(.87,.91,v));
+  if(p.skin!==1&&[0,2,3].includes(p.skin))shadeV12(d,i,h,s,l,skinTone*Math.max(face,hands,ankle),{0:.075,2:-.065,3:-.105}[p.skin],p.skin===0?.86:.93);
+  const hairRegion=(1-smoothV12(maya?.275:.17,maya?.305:.195,v))*smoothV12(.003,.018,v)*(1-smoothV12(.23,.28,dx));
+  const hairHue=hueWeightV12(h,22,45)*smoothV12(.03,.13,s)*(1-smoothV12(.35,.52,l));
+  const faceExclusion=1-(1-smoothV12(maya?.105:.095,maya?.14:.13,dx))*smoothV12(maya?.043:.025,maya?.066:.044,v)*(1-smoothV12(maya?.25:.20,maya?.28:.23,v));
+  if(p.hair!==1&&p.accessory!==5&&humanPalette(id,'hair')[p.hair])paintV12(d,i,h,s,l,hairRegion*hairHue*faceExclusion,humanPalette(id,'hair')[p.hair],p.hair===2?.055:p.hair===0||p.hair===3?-.035:0);
   const sole=smoothV12(.84,.875,v)*smoothV12(.16,.27,l)*(1-smoothV12(.22,.29,dx));
   if(p.shoes&&humanPalette(id,'shoes')[p.shoes])paintV12(d,i,h,s,l,sole,humanPalette(id,'shoes')[p.shoes],p.shoes===1?-.22:-.03)
  }
