@@ -1,0 +1,46 @@
+/* V11 preserves the source character artwork; color layers are clipped to the original garment/body. */
+.avatar-art.avatar-v11{isolation:isolate;overflow:hidden}
+.avatar-art.avatar-v11.portrait-art{background-size:200% 200%;background-repeat:no-repeat;filter:none}
+.portrait-stage{position:absolute;inset:0;display:block;background-image:inherit;background-position:inherit;background-size:200% 200%;background-repeat:no-repeat}
+.portrait-layer{position:absolute;inset:0;display:block;background-image:inherit;background-position:inherit;background-size:200% 200%;background-repeat:no-repeat;pointer-events:none}
+.portrait-iris{position:absolute;width:1.55%;height:1.45%;transform:translate(-50%,-50%);border-radius:50%;mix-blend-mode:color;opacity:.8}
+.fitted-accessory{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 1px 1px #0005)}
+.avatar-art.avatar-v11.fixed-companion{filter:none!important;background-size:200% 200%}
+.avatar-art.avatar-v11.earned-frame{border:2px solid #b1e0a0;box-shadow:0 0 0 2px #4c856a,0 0 10px #9ae4a555}
+.avatar-art.avatar-v11.frame-2{border-color:#b9a2ff;box-shadow:0 0 0 2px #7760b0,0 0 12px #b9a2ff44}
+.avatar-art.avatar-v11.frame-3{border-color:#ffcf80;box-shadow:0 0 0 2px #a2703d,0 0 12px #ffcf8055}
+.avatar-art.avatar-v11.frame-4{border-color:#fdf4c8;box-shadow:0 0 0 2px #caa6f0,0 0 14px #caa6f077}
+.avatar-v11-screen{max-width:620px;gap:12px}
+.avatar-v11-screen .avatar-hero{padding:10px 12px;gap:15px}
+.avatar-v11-screen .avatar-art.big{width:152px;height:152px;flex-shrink:0}
+.avatar-v11-screen .avatar-hero h1{font-size:clamp(23px,5vw,30px)}
+.avatar-v11-screen .avatar-hero small,.avatar-v11-screen .avatar-hero p{font-size:14px}
+.avatar-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.avatar-tabs button,.look-tabs button{font-size:14px;min-height:42px;padding:8px 4px;line-height:1.2;overflow-wrap:anywhere}
+.active-look{border-color:#c7f575!important;color:#e3ffc4!important;background:#34443c!important}
+.avatar-v11-screen .avatar-choices{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.avatar-v11-screen .avatar-choice{padding:7px;gap:5px}
+.avatar-v11-screen .avatar-art.select-preview{width:min(100%,100px);height:auto;aspect-ratio:1;align-self:center;justify-self:center}
+.avatar-v11-screen .avatar-choice strong{font-size:15px}
+.look-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.look-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.look-option{display:grid;place-items:center;gap:4px;padding:8px 4px;min-height:51px;border-radius:12px;border:1px solid #525b77;background:#262b42;color:#f5f6ff;min-width:0}
+.look-option.selected{border:2px solid #c7f575;background:#38443b}
+.look-option i{width:36px;height:36px;border-radius:100%;display:block;border:1px solid #ffffff44}
+.look-option span{font-size:24px;line-height:1}
+.look-option small{font-size:12px;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+.companion-note{font-size:16px;line-height:1.5;color:#d4d8ec}
+.mission-list{display:grid;gap:8px}
+.mission-row{display:grid;grid-template-columns:38px minmax(0,1fr) 12px;gap:10px;align-items:center;text-align:start;padding:9px 10px;background:#282c46;border:1px solid #4f5976;border-radius:13px;width:100%;color:#f5f6ff}
+.mission-row:disabled{opacity:.64}.mission-row strong{font-size:15px;display:block;line-height:1.2}.mission-row small{font-size:12px;color:#c5cce6;display:block;line-height:1.25}.mission-row .mission-icon{font-size:27px}.mission-won{border-color:#b6dc87}.mission-medal{font-size:55px}
+.setup-v11{max-width:520px;gap:12px}
+.setup-v11>h1{font-size:24px;text-align:center;margin:0;font-weight:760}
+.setup-v11 .setup-languages{gap:9px;padding:15px 17px}
+.setup-v11 .setup-languages h2,.setup-v11 .setup-level h2{font-size:20px;text-align:center;font-weight:750;margin:0}
+.setup-v11 .setup-languages h2:not(:first-child){margin-top:7px}
+.setup-v11 .course-select{font-size:19px;font-weight:700;text-align:center;text-align-last:center;min-height:50px;width:100%;padding:10px 24px}
+.setup-v11 .setup-level{padding:12px;gap:9px}
+.setup-v11 .setup-actions{display:flex;flex-wrap:wrap;gap:7px}
+.setup-actions button{flex:1;min-width:0;min-height:43px;font-size:14px}
+@media(max-width:600px){.avatar-v11-screen{gap:8px}.avatar-v11-screen .avatar-art.big{width:124px;height:124px}.avatar-v11-screen .avatar-hero{padding:8px;gap:10px}.avatar-v11-screen .avatar-art.select-preview{width:min(100%,80px)}.avatar-v11-screen .avatar-choice{padding:5px}.avatar-v11-screen .avatar-choice strong{font-size:14px}.avatar-tabs button,.look-tabs button{font-size:13px}.mission-list{gap:5px}.mission-row{padding:6px 8px;gap:7px}.mission-row strong{font-size:14px}.mission-row small{font-size:12px}.setup-v11{gap:9px}.setup-v11 .setup-languages{padding:12px;gap:8px}.setup-v11 .setup-languages h2,.setup-v11 .setup-level h2{font-size:19px}.setup-v11 .course-select{font-size:18px;min-height:46px}.setup-v11 .setup-level{padding:9px}.setup-v11 .level{font-size:13px}}
+@media(max-height:700px) and (max-width:600px){.avatar-v11-screen .avatar-art.big{width:106px;height:106px}.avatar-v11-screen .avatar-art.select-preview{width:min(100%,65px)}.avatar-tabs button,.look-tabs button{min-height:35px}.avatar-v11-screen .avatar-hero{padding:6px}.look-option{min-height:44px;padding:4px}.look-option i{width:28px;height:28px}.setup-v11{gap:7px}.setup-v11 .setup-languages{padding:8px}.setup-v11 .course-select{min-height:42px}}
