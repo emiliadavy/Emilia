@@ -56,3 +56,25 @@ startBasicQuiz=function(){if(state.target!=='ja')return oldQuiz18();const n=basi
 showBasicQuestion=function(){if(state.target!=='ja')return oldQuestion18();basicLocked=false;const rows=basicRows(),a=basicQuiz[basicIndex],same=x=>norm(rows[x][2])===norm(rows[a][2])||norm(rows[x][1])===norm(rows[a][1]);const opts=shuffle([a,...shuffle(rows.map((_,j)=>j).filter(j=>j!==a&&!same(j))).slice(0,3)]);render('<div class="lesson-shell stack"><button class="ghost" onclick="showBasics(basicMode,basicPage)">← '+esc(l('back'))+'</button>'+bar(basicIndex,basicQuiz.length)+'<h2>'+esc(lex('What do you hear?','Cosa senti?','Что ты слышишь?'))+'</h2><button class="primary full" onclick="speakBasic('+a+')">🔊 '+esc(l('listen'))+'</button><div class="grid">'+opts.map(j=>'<button class="choice" data-basic="'+j+'" onclick="answerBasic('+j+')">'+esc(rows[j][0])+(basicMode==='kanji'?' · '+esc(rows[j][1]):'')+'</button>').join('')+'</div><p id="basicfeedback" aria-live="polite"></p><button id="basicnext" class="primary hidden" onclick="nextBasic()">'+esc(l('next'))+'</button></div>','basicquiz')};
 (EXTRA_COPY['Japanese foundations']??={}).ja='日本語の基礎';
 if(page==='welcome')showWelcome();
+/* Japanese reader: connected mini-texts and matching comprehension checks.
+   When there is no authored passage, use the actual study sentences instead
+   of displaying a missing translation or a question about another passage. */
+Object.assign(UI.ja,{prev:'前へ',rightAnswer:'正しい答え',type:'入力する',translate:'翻訳する',translateTo:'翻訳してください',cloze:'空欄を埋める',order:'正しい語順に並べる',hear:'聞こえた表現を選ぶ',matchPrompt:'ペアを見つける',pick:'選択',reveal:'翻訳を表示',hide:'隠す',record:'録音',stop:'停止',playback:'再生',recordInfo:'録音はこの端末内だけで使用します。',micError:'マイクを利用できません。',complete:'レッスン完了！',lesson:'レッスン',items:'カード',activities:'練習',xp:'XP',days:'日',completed:'完了済み',accuracy:'正答率',empty:'まだありません',saved:'覚えた単語',alphabetDesc:'文字と発音',alphabetHint:'タップして聞く',alphabetPractice:'文字の練習',course:'コース',text:'短い文章',textHelp:'文章を読んで質問に答えましょう。',question:'質問',questionMeaning:'この表現の意味は？',retry:'もう一度',skip:'スキップ',mode:'モード',daily:'毎日の練習',remember:'覚えた',again:'もう一度',noReview:'復習する単語はありません。',levelHint:'レベルを選択',limited:'短いレッスン',install:'ホーム画面に追加',settingsIntro:'',speakPrompt:'聞いて声に出しましょう',example:'例',lessonContent:'学習内容',clear:'クリア',selected:'選択済み',premium:'',native:'母語',chooseLevel:'レベル選択',units:'テーマ',learnMore:'もっと学ぶ',audio:'音声',typing:'入力',definition:'意味',score:'スコア',recorded:'録音済み',self:'自主学習',grammar:'文法',onboarding:'コースを選ぶ',menu:'メニュー',practiceFirst:'まず練習しよう',word:'単語',wrongPair:'違う組み合わせです',contextual:'文脈で読む'});
+const JP_READ18={
+ greetings:['おはようございます！お元気ですか？元気です。ありがとうございます。また明日！','話し手の気分はどうですか？|元気|怒っている|疲れている'],
+ introductions:['アンナといいます。イタリア出身です。ローマに住んでいます。外国語を勉強しています。','アンナはどこに住んでいますか？|ローマ|ベルリン|パリ'],
+ numbers:['りんごが二つ、バナナが三本あります。かごは10ユーロです。','りんごはいくつありますか？|二つ|三つ|十個'],
+ family:['私の家族は大家族です。母と父は兄と一緒に住んでいます。姉は近くに住んでいます。','近くに住んでいるのは誰ですか？|姉|祖父|子供'],
+ animals:['犬を飼っています。友達は猫とうさぎを飼っています。私たちは動物が大好きです。','友達は何を飼っていますか？|猫とうさぎ|馬と魚|犬と鳥'],
+ food:['朝食にはパンとチーズとりんごを食べます。コーヒーを飲みます。水も欲しいです。','朝食に何を飲みますか？|コーヒー|ジュース|お茶'],
+ colors:['シャツは青く、靴は黒です。ジャケットが必要です。','靴は何色ですか？|黒|青|緑'],
+ home:['窓のそばにいすがあります。鍵は台所にあります。鍵はどこですか？','鍵はどこにありますか？|台所|浴室|ベッドのそば'],
+ hobbies:['土曜日は本を読んだり、音楽を聴いたりするのが好きです。自転車に乗るのも好きです。','土曜日は何をするのが好きですか？|読書と音楽|水泳と絵|サッカーとダンス'],
+ outdoors:['太陽が輝いています。公園には木と花があります。散歩に行きましょう。','天気はどうですか？|晴れ|雨|雪'],
+ time:['今日は月曜日です。明日は火曜日です。週末に友達と会いたいです。今何時ですか？','いつ友達と会いたいですか？|週末|今日|明日']
+};
+for(const [id,[s]] of Object.entries(JP_READ18))if(miniText[id])miniText[id].ja=s;
+const oldReadText18=readingText,oldStartRead18=startReading;
+readingText=function(code){if(state.base!=='ja'&&state.target!=='ja')return oldReadText18(code);if(miniText[active.id]?.ja)return miniText[active.id][code];return readingCardItems().map(i=>t(i,code)).join(' ')};
+startReading=function(){if(state.base!=='ja'&&state.target!=='ja')return oldStartRead18();readReveal=false;readingDone=false;readingCorrect=0;readingIdx=0;readingItems=shuffle(readingCardItems()).slice(0,3);readingComprehension=JP_READ18[active.id]?(state.base==='ja'?JP_READ18[active.id][1].split('|'):['en','it','ru'].includes(state.base)?local(READING_Q[active.id]):null):null;readingItem=readingItems[0];readingOpts=readingComprehension?shuffle(readingComprehension.slice(1)):choices(active.items,readingItem,state.base);showReading()};
+if(page==='welcome'&&state.base==='ja')showWelcome();
