@@ -43,5 +43,14 @@ first.onend();
  run("state.xp=111;state.known.keep=true;setLearningVoice('en-enhanced')");
  assert.equal(run("state.voiceChoices.en"),'en-enhanced');assert.equal(run("state.xp"),111);assert.equal(run("state.known.keep"),true);
  run("setLearningVoice('')");assert.equal(run("state.voiceChoices.en"),undefined);
+let addedVoiceButton=null;
+const mockActions={querySelector:()=>null,append:b=>{addedVoiceButton=b}};
+els.app.querySelector=selector=>selector==='.setup-actions'?mockActions:null;
+sandbox.document.createElement=()=>({setAttribute(k,v){this[k]=v}});
+run("showSettings()");
+assert.equal(addedVoiceButton.onclick,'showAudioSettings()');
+delete els.app.querySelector;
+console.log('PASS voice preview entry even with one or zero voices');
+
  console.log('PASS 11-language natural voice ranking, 0.90/0.52 rates, whole-word slow phrases, pause cancellation, fallback, profiles');
 })().catch(err=>{console.error(err);process.exitCode=1});
