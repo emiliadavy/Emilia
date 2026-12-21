@@ -1,0 +1,13 @@
+.profile16-header{display:inline-flex!important;align-items:center;gap:4px;max-width:128px;min-width:0}
+.profile16-header-name{max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile16-header-xp{white-space:nowrap}
+.profile16 h1{margin:0}.profile16 h2{margin:0;overflow-wrap:anywhere}
+.profile16-card{align-items:center;flex-wrap:wrap;gap:10px;padding:12px}
+.profile16-card .avatar-art{width:72px;height:72px;flex-shrink:0}
+.profile16-card .ghost{min-height:40px}
+.profile16-switch{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:45px}
+.profile16-switch span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile16-settings{min-height:40px}
+.profile16 #profile-error16:empty{display:none}
+@media(max-width:450px){.profile16-header-name{display:none}.profile16-header{max-width:84px;font-size:13px}.profile16-card .avatar-art{width:56px;height:56px}.profile16-card .ghost{font-size:13px}.profile16{gap:8px}.profile16 .card{padding:10px}}
+@media(max-height:700px){.profile16 .ghost,.profile16 .secondary,.profile16 .primary{min-height:38px;padding-block:6px}.profile16-card .avatar-art{width:48px;height:48px}.welcome-actions{gap:4px}}
