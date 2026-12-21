@@ -1,0 +1,47 @@
+const vm=require('node:vm');const fs=require('node:fs');const assert=require('node:assert/strict');
+const storage={};const els={};const el=id=>els[id]??={innerHTML:'',textContent:'',value:'',classList:{add(){},remove(){},toggle(){}},addEventListener(){},style:{},disabled:false};
+let speech=null;
+const sandbox={console,document:{getElementById:el,documentElement:{},querySelectorAll:()=>[],createElement:()=>el('temp'),body:{appendChild(){}}},window:{scrollTo(){},speechSynthesis:{cancel(){}},addEventListener(){}},navigator:{},location:{protocol:'file:'},localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v},speechSynthesis:{cancel(){},getVoices(){return []},speak(u){speech=u}},SpeechSynthesisUtterance:class{constructor(t){this.text=t}},URL:{revokeObjectURL(){}},setTimeout,clearTimeout,Date,Intl};
+sandbox.window.speechSynthesis=sandbox.speechSynthesis;
+vm.createContext(sandbox);for(const file of ['curriculum.js','expanded-a1.js','expanded-a2.js','expanded-b1.js','expanded-b2.js','expanded-c1.js','course-v5.js','french-a1-v7.js','french-b1-v7.js','french-b2-v7.js','french-c1-v7.js','reading.js','locales-v8.js','universal-v9.js','avatar-v9.js','depth-v10.js','coverage-v12.js','japanese-v18-data.js','aligned-v18.js','app-v10.js','avatar-v11.js','wardrobe-v12-data.js','upgrade-v12.js','german-a1-v13.js','smart-course-v14.js','depth-v15.js','profiles-v16.js','upgrade-v18.js','audio-v19.js'])vm.runInContext(fs.readFileSync(__dirname+'/'+file,'utf8'),sandbox,{filename:file});
+const run=code=>vm.runInContext(code,sandbox);
+const synth=sandbox.speechSynthesis;
+let voices=[],spoken=[],cancelled=0;
+synth.getVoices=()=>voices;synth.speak=u=>{spoken.push(u);speech=u};synth.cancel=()=>cancelled++;
+for(const [code,locale] of run('LANGS.map(x=>[x[0],x[3]])')){
+ const basic={name:'Compact '+code,voiceURI:'basic-'+code,lang:locale,default:true,localService:true};
+ const high={name:'Enhanced '+code,voiceURI:'enhanced-'+code,lang:locale,localService:true};
+ const natural={name:'Natural '+code,voiceURI:'natural-'+code,lang:locale};
+ voices=[basic,high,natural,{name:'Natural foreign language',voiceURI:'other',lang:code==='en'?'fr-FR':'en-US'}];
+ run("state.target="+JSON.stringify(code)+";state.voiceChoices={};speak('Test phrase',state.target)");
+ assert.equal(speech.voice.voiceURI,natural.voiceURI,code);
+ assert.equal(speech.rate,0.90);
+ run("speak('Test phrase',state.target,true)");
+ assert.equal(speech.voice.voiceURI,natural.voiceURI,code);assert.equal(speech.rate,0.52);
+ run("state.voiceChoices[state.target]="+JSON.stringify(high.voiceURI)+";speak('Test phrase',state.target)");
+ assert.equal(speech.voice.voiceURI,high.voiceURI,code);
+ run("state.voiceChoices[state.target]='missing';speak('Test phrase',state.target)");
+ assert.equal(speech.voice.voiceURI,natural.voiceURI,code);
+}
+voices=[{name:'Sin-Ji',voiceURI:'sinji',lang:'zh-HK'},{name:'普通话',voiceURI:'cn',lang:'zh-CN'}];
+assert.equal(run("matchingVoices('zh')[0].voiceURI"),'cn');
+assert.equal(run("matchingVoices('zh').length"),1);
+assert.equal(run("audio19Chunks('Ciao', 'it').join('|')"),'Ciao');
+assert.equal(run("audio19Chunks('It costs 25,50 euros today.', 'en').join(' ')"),'It costs 25,50 euros today.');
+assert.equal(run("audio19Chunks('今日はいい天気ですね。明日も晴れるといいですね。', 'ja').join('')"),'今日はいい天気ですね。明日も晴れるといいですね。');
+assert.equal(run("audio19Chunks('I would like to book a ticket to Rome tomorrow.', 'en').join(' ')"),'I would like to book a ticket to Rome tomorrow.');
+assert.ok(run("audio19Chunks('I would like to book a ticket to Rome tomorrow.', 'en').length>1"));
+voices=[{name:'Natural English',voiceURI:'en-natural',lang:'en-GB'},{name:'Enhanced English',voiceURI:'en-enhanced',lang:'en-GB'}];
+run("state.base='ru';state.target='en';state.voiceChoices={};speak('I would like to book a ticket to Rome tomorrow.','en',true)");
+const first=speech;assert.equal(first.text,'I would like');
+first.onend();
+(async()=>{
+ await new Promise(r=>setTimeout(r,430));assert.equal(speech.text,'to book a ticket');assert.equal(speech.rate,.52);
+ const second=speech;second.onend();const n=spoken.length;run("stopVoice()");await new Promise(r=>setTimeout(r,430));assert.equal(spoken.length,n,'navigation cancels delayed phrase');
+ run("speak('Hello','en')");speech.onerror({error:'voice-unavailable'});assert.equal(speech.voice.voiceURI,'en-enhanced');
+ run("showAudioSettings()");assert.ok(els.app.innerHTML.includes('0,52×'));assert.ok(els.app.innerHTML.includes('Natural English'));
+ run("state.xp=111;state.known.keep=true;setLearningVoice('en-enhanced')");
+ assert.equal(run("state.voiceChoices.en"),'en-enhanced');assert.equal(run("state.xp"),111);assert.equal(run("state.known.keep"),true);
+ run("setLearningVoice('')");assert.equal(run("state.voiceChoices.en"),undefined);
+ console.log('PASS 11-language natural voice ranking, 0.90/0.52 rates, whole-word slow phrases, pause cancellation, fallback, profiles');
+})().catch(err=>{console.error(err);process.exitCode=1});
