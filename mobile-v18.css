@@ -1,0 +1,16 @@
+/* V18 layout: one safe-area owner; no fixed footer extending beyond the screen. */
+:root{--surface-edge18:#141829;color-scheme:dark}
+html{width:100%;height:100%;overflow:hidden;background:var(--surface-edge18)}
+body{box-sizing:border-box;display:flex;flex-direction:column;width:100%;height:100vh;height:100dvh;min-height:0;max-height:100dvh;margin:0;padding:0;overflow:hidden;background-color:var(--surface-edge18)}
+header{flex:0 0 auto;padding-inline:max(10px,env(safe-area-inset-left,0px)) max(10px,env(safe-area-inset-right,0px))}
+#app{box-sizing:border-box;flex:1 1 0;min-height:0;min-width:0;width:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+.bottom{box-sizing:border-box;position:relative;inset:auto;flex:0 0 auto;width:100%;max-width:100%;margin:0;padding:5px max(6px,env(safe-area-inset-right,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px));background:var(--surface-edge18);border-bottom:0}
+.bottom .inner{margin:0 auto;width:100%;max-width:720px;min-width:0;display:flex}
+.bottom button{min-width:0;min-height:44px;flex:1 1 0;white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+.jp-tabs18{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.jp-tabs18 button{font-size:13px;min-width:0;min-height:44px;padding:6px;overflow-wrap:anywhere}
+.jp-found18 .basic-tile strong{font-size:clamp(20px,5.6vw,32px)}
+.jp-found18 .basic-tile span{font-size:14px;overflow-wrap:anywhere;max-width:100%}
+@media(max-width:600px){#app{padding-inline:max(10px,env(safe-area-inset-left,0px)) max(10px,env(safe-area-inset-right,0px))}.bottom button{font-size:12px}.course-select,input,textarea{font-size:16px}.course-row h3{font-size:16px}.choice{font-size:16px;min-height:44px;overflow-wrap:anywhere}.welcome-screen{min-height:100%;height:auto}.profile16-header-name{max-width:70px}.jp-found18 .basic-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:360px){.bottom button{font-size:11px}.jp-tabs18 button{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
