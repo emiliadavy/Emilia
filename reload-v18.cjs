@@ -1,0 +1,9 @@
+const vm=require('node:vm');const fs=require('node:fs');const assert=require('node:assert/strict');
+const storage={goeasy3:JSON.stringify({base:'ja',target:'it',level:'C1',configured:true,xp:432,known:{example:true}})};const els={};const el=id=>els[id]??={innerHTML:'',textContent:'',value:'',classList:{add(){},remove(){},toggle(){}},addEventListener(){},style:{},disabled:false};
+let speech=null;
+const sandbox={console,document:{getElementById:el,documentElement:{},querySelectorAll:()=>[],createElement:()=>el('temp'),body:{appendChild(){}}},window:{scrollTo(){},speechSynthesis:{cancel(){}},addEventListener(){}},navigator:{},location:{protocol:'file:'},localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v},speechSynthesis:{cancel(){},getVoices(){return []},speak(u){speech=u}},SpeechSynthesisUtterance:class{constructor(t){this.text=t}},URL:{revokeObjectURL(){}},setTimeout,Date,Intl};
+sandbox.window.speechSynthesis=sandbox.speechSynthesis;
+vm.createContext(sandbox);for(const file of ['curriculum.js','expanded-a1.js','expanded-a2.js','expanded-b1.js','expanded-b2.js','expanded-c1.js','course-v5.js','french-a1-v7.js','french-b1-v7.js','french-b2-v7.js','french-c1-v7.js','reading.js','locales-v8.js','universal-v9.js','avatar-v9.js','depth-v10.js','coverage-v12.js','japanese-v18-data.js','aligned-v18.js','app-v10.js','avatar-v11.js','wardrobe-v12-data.js','upgrade-v12.js','german-a1-v13.js','smart-course-v14.js','depth-v15.js','profiles-v16.js','upgrade-v18.js'])vm.runInContext(fs.readFileSync(__dirname+'/'+file,'utf8'),sandbox,{filename:file});
+const run=code=>vm.runInContext(code,sandbox);
+assert.equal(run('state.base'),'ja');assert.equal(run('state.target'),'it');assert.equal(run('state.xp'),432);assert.equal(run('state.known.example'),true);assert.equal(run('state.level'),'C1');console.log('PASS saved Japanese course on reload');
+console.log(run(`Object.fromEntries(LEVELS.map(([l])=>[l,COURSE.filter(c=>c.level===l).length]))`));
