@@ -1,0 +1,17 @@
+/* Photo is a tightly framed crop of the user's selected, customized avatar.
+   No duplicate thumbnail in the header or change to the full-body gallery. */
+.bottom .companion-nav23{color:#d8dced;gap:2px;max-width:180px;min-height:44px;padding:2px 3px;justify-content:center;line-height:1.05}
+.bottom .companion-nav23.active{color:#c7f575}
+.bottom .companion-face23{display:block;position:relative;width:28px;height:28px;border:1px solid #8277b4;border-radius:50%;overflow:hidden;isolation:isolate;background:#151a2a;flex:none;box-shadow:0 0 0 1px #343a55}
+.bottom .companion-face23 .avatar-art{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;box-shadow:none!important;border:0!important;border-radius:0!important;aspect-ratio:1;transform-origin:50% 16%;transform:translateY(34%) scale(3.2)!important;animation:none!important}
+.bottom .companion-face23 .wardrobe20,.bottom .companion-face23 .wardrobe20 img{display:block!important}
+.bottom .companion-face23.face-chameleon .avatar-art{transform-origin:65% 37%;transform:translate(-15%,13%) scale(2.05)!important}
+.bottom .companion-face23.face-yorkie .avatar-art{transform-origin:55% 30%;transform:translate(-5%,20%) scale(2.05)!important}
+.bottom .companion-nav-name23{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px!important;line-height:1.05}
+.bottom.companion-only23{display:block!important;padding-top:1px;padding-bottom:calc(2px + env(safe-area-inset-bottom,0px))}
+.bottom.companion-only23 .inner{justify-content:flex-end}
+.bottom.companion-only23 .companion-nav23{min-height:42px;width:auto;flex:0 0 auto;min-width:64px;max-width:140px;padding-inline:9px}
+body:has(.welcome-screen) .bottom.companion-only23{display:block!important}
+body:has(.welcome-screen) .welcome-screen{min-height:100%!important;height:auto}
+@media(min-width:601px){.bottom .companion-face23{width:32px;height:32px}}
+@media(max-width:360px){.bottom .companion-face23{width:26px;height:26px}.bottom .companion-nav-name23{font-size:10px!important}}

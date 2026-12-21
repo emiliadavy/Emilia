@@ -1,0 +1,16 @@
+const vm=require('node:vm');const fs=require('node:fs');const assert=require('node:assert/strict');
+const storage={'goeasy3':JSON.stringify({avatar:'rio',avatarChosen:true,configured:true,xp:125,base:'ru',target:'en',known:{existing:true}})};const els={};const el=id=>els[id]??={innerHTML:'',textContent:'',value:'',classList:{add(){},remove(){},toggle(){}},addEventListener(){},style:{},disabled:false};
+let speech=null;
+const sandbox={console,document:{getElementById:el,documentElement:{},querySelectorAll:()=>[],createElement:()=>el('temp'),body:{appendChild(){}}},window:{scrollTo(){},speechSynthesis:{cancel(){}},addEventListener(){}},navigator:{},location:{protocol:'file:'},localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v},speechSynthesis:{cancel(){},getVoices(){return []},speak(u){speech=u}},SpeechSynthesisUtterance:class{constructor(t){this.text=t}},URL:{revokeObjectURL(){}},setTimeout,clearTimeout,Date,Intl};
+sandbox.window.speechSynthesis=sandbox.speechSynthesis;
+vm.createContext(sandbox);for(const file of ['curriculum.js','expanded-a1.js','expanded-a2.js','expanded-b1.js','expanded-b2.js','expanded-c1.js','course-v5.js','french-a1-v7.js','french-b1-v7.js','french-b2-v7.js','french-c1-v7.js','reading.js','locales-v8.js','universal-v9.js','avatar-v9.js','depth-v10.js','coverage-v12.js','japanese-v18-data.js','aligned-v18.js','app-v10.js','avatar-v11.js','wardrobe-v12-data.js','upgrade-v12.js','german-a1-v13.js','smart-course-v14.js','depth-v15.js','profiles-v16.js','upgrade-v18.js','audio-v19.js','upgrade-v20.js','yorkie-v21.js','companions-v22.js','companion-footer-v23.js'])vm.runInContext(fs.readFileSync(__dirname+'/'+file,'utf8'),sandbox,{filename:file});
+const run=code=>vm.runInContext(code,sandbox);
+assert.match(run('companionFace23("maya")'),/companion-face23 face-maya/);
+assert.match(run('companionFace23("yorkie")'),/companion-face23 face-yorkie/);
+assert.match(run('companionFooterButton23()'),/showCompanionPicker22/);
+run('page="question";qi=4;score=3;locked=true;chooseCompanion22("yorkie")');
+assert.equal(run('page'),'question');assert.equal(run('qi'),4);assert.equal(run('score'),3);assert.equal(run('locked'),true);
+assert.match(els.nav.innerHTML,/companion-face23 face-yorkie/);
+assert.match(run('avatarArt("yorkie","starter","big")'),/yorkie21 big/);
+assert.doesNotMatch(run('avatarArt("yorkie","starter","big")'),/companion-face23/);
+console.log('PASS footer click target, portrait-only crop, full-body avatar and live quiz state');
