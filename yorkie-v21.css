@@ -1,0 +1,16 @@
+.avatar-art.avatar-v11.yorkie21{
+ background-image:url('./yorkie-v21.webp')!important;
+ background-size:200% 100%!important;
+ background-position:0 50%;
+ background-repeat:no-repeat;
+ background-color:#141828;
+ filter:none!important;
+}
+.avatar-art.yorkie21.celebrate-success,.avatar-art.yorkie21.celebrate:not(.result-growth .avatar-art){
+ background-position:100% 50%;
+}
+.result-center .yorkie21.celebrate-success{
+ width:min(190px,32vh);height:min(190px,32vh);
+ animation:jump20 .85s ease-in-out 2!important;
+}
+@media(prefers-reduced-motion:reduce){.avatar-art.yorkie21{animation:none!important}}

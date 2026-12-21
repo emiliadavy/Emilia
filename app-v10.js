@@ -147,7 +147,7 @@ const PULSE_GEAR=[
  [350,'star',['Star badge','Spilla stellare','Звёздный значок'],'🌟'],
  [700,'aura',['Aurora aura','Aura aurora','Аура сияния'],'✨']
 ];
-state.avatar= PULSE_AVATARS.some(a=>a[0]===state.avatar)?state.avatar:'chameleon';
+state.avatar= (PULSE_AVATARS.some(a=>a[0]===state.avatar)||['sofia','kai','rio','alex','yorkie'].includes(state.avatar))?state.avatar:'chameleon';
 state.gear= PULSE_GEAR.some(a=>a[1]===state.gear&&state.xp>=a[0])?state.gear:'starter';
 function pulseTier(){return PULSE_GEAR.filter(a=>state.xp>=a[0]).length}
 function pulseNext(){return PULSE_GEAR.find(a=>state.xp<a[0])}
