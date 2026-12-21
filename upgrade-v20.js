@@ -69,7 +69,7 @@ function avatarRaster20(id,p,celebrate=false){
   const hairMask=hairEdge*(1-face*skin)*((h<80||h>320)?1:(l<.22?.82:0))*smoothV12(.075,.16,l)*(1-smoothV12(.67,.91,l));
   if(p.hair!==hairDef)paintMaterial20(d,i,h,s,l,hairMask,palette('hair'),id==='sofia'||id==='alex'?.52:.25);
   const bodyY=portrait?v>.34:v>.22&&v<(p.style===2&&female?.83:.55);
-  const primary={maya:[282,70],leo:[182,60],sofia:[217,70],kai:[220,90],rio:[38,60],alex:[217,70]}[id];
+  const primary={maya:[282,70],leo:[182,60],sofia:[217,70],kai:[220,90],rio:[38,60],alex:[217,70],ugo:[5,65]}[id];
   const garment=hueWeightV12(h,...primary)*smoothV12(.09,.20,s)*smoothV12(.09,.19,l)*(1-skin*.65);
   if(p.outfit&&bodyY)paintMaterial20(d,i,h,s,l,garment,palette('outfit'),id==='kai'?.27:.43);
   if(!portrait&&p.bottom&&v>.50&&v<.86){const cloth=hueWeightV12(h,220,85)*smoothV12(.06,.18,s)*smoothV12(.09,.14,l)*(1-skin);paintMaterial20(d,i,h,s,l,cloth,palette('bottom'),.34)}
