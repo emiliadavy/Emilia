@@ -168,3 +168,15 @@ function audio19Refresh(){if(page!=='audio')return;const el=document.getElementB
 if(window.speechSynthesis?.addEventListener){window.speechSynthesis.addEventListener('voiceschanged',audio19Refresh)}
 // Ask the browser to start enumerating its available voices immediately.
 window.speechSynthesis?.getVoices?.();
+/* V11 hid voice controls when fewer than two voices were exposed.
+   Keep the preview and installation hint accessible even with zero/one voice. */
+const audio19OldSettings=showSettings;
+showSettings=function(){
+ audio19OldSettings();
+ const actions=app.querySelector?.('.setup-actions');
+ if(actions&&!actions.querySelector('[onclick="showAudioSettings()"]')){
+  const btn=document.createElement('button');btn.className='ghost';btn.type='button';
+  btn.textContent='♫ '+lex('Voice','Voce','Голос');
+  btn.setAttribute('onclick','showAudioSettings()');actions.append(btn);
+ }
+};
