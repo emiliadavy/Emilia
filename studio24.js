@@ -13,7 +13,7 @@ const labels={
  hi:['कहानियाँ','पाठ','पहले सुनें','आपने क्या सुना?','व्याकरण','सही','गलत','पाठ पर वापस','गलतियाँ दोहराएँ'],
  ar:['قصص','النص','استمع أولاً','ماذا سمعت؟','القواعد','صحيح','خطأ','إلى النص','مراجعة الأخطاء']};
 const L=n=>(labels[state.base]||labels.en)[n],say=(en,ru,it)=>state.base==='ru'?ru:state.base==='it'?it:en;
-const sound=(s,c=state.target)=>sounds24[c]?.[s]||sounds24[c]?.[s.toLowerCase()]||'';
+const sound=(s,c=state.target)=>typeof sounds24==='undefined'?'':sounds24[c]?.[s]||sounds24[c]?.[s.toLowerCase()]||'';
 function ipa(s,c=state.target){
  const p=sound(s,c)||(c==='en'?s.match(/[a-z]+(?:['’][a-z]+)*/gi)?.map(w=>sound(w,c)).filter(Boolean).join(' '):'');
  return p?'<span class="ipa24" dir="ltr">'+(['zh','ja'].includes(c)?esc(p):'/'+esc(p)+'/')+'</span>':''
@@ -109,7 +109,7 @@ function prepare(n){
  questions=quiz;stamp=idFor(c.id,n);state.studio24??={};book=state.studio24[stamp]??={index:0,miss:[],paid:[],total:quiz.length};book.total=quiz.length;
 }
 const caseMeaning={'salmon':'a pink fish','empty':'with nothing in it','paw print':'a mark left by an animal’s foot','bill':'a list of what you must pay','upstairs':'on a higher floor','noon':'twelve in the daytime','collar':'a band around a pet’s neck','ran away':'left quickly','quiet':'not noisy','above':'higher than','beside':'next to','between':'in the space separating two things','free':'costing nothing','without':'not having','includes':'has as part of the price','lap':'the top of your legs when sitting','station':'where trains stop','delayed':'later than planned','on time':'at the planned time','platform':'where you wait beside a train','aisle':'path between seats','seat':'a place to sit','opposite':'facing you','tunnel':'a passage through a hill or under the ground','forecast':'a prediction of the weather','bright spells':'short sunny periods','showers':'short periods of rain','kite':'a toy flown in the wind','on their own':'with nothing else','take away':'eat somewhere else','fiver':'a five-pound note','change':'money given back'};
-function split(){return passage.split(/(?<=[.!?。！？])\s+| … /u).filter(Boolean)}
+function split(){return passage.replace(/([.!?。！？])\s+/gu,'$1\n').split(/\n| … /u).filter(Boolean)}
 function scene(n){
  const cat='<path fill="#f3a448" d="M66 109Q56 93 66 64L61 29L89 47Q108 40 127 47L151 27L148 65Q161 91 144 108Z"/><path d="M92 46l5 13m9-14v13m14-13-4 14" stroke="#b75b37" stroke-width="5"/><g fill="#28203c"><ellipse cx="85" cy="73" rx="5" ry="7"/><ellipse cx="128" cy="73" rx="5" ry="7"/><path d="M100 81h12l-6 7Z"/></g><path d="M81 86l-31-5m30 11-27 4m80-10 30-7m-30 13 27 3M106 87q-6 10-13 3m13-3q6 10 13 3" fill="none" stroke="#542f3a" stroke-width="2"/>';
  const props=['<ellipse cx="216" cy="118" rx="50" ry="10" fill="#8ecced"/><path d="M187 110q31-13 59 0" fill="none" stroke="#e4faff" stroke-width="4"/><g fill="#5b3840"><circle cx="266" cy="85" r="7"/><circle cx="256" cy="77" r="3"/><circle cx="265" cy="73" r="3"/><circle cx="274" cy="77" r="3"/></g>','<rect x="181" y="66" width="82" height="55" rx="6" fill="#ffefc9"/><path d="M182 69l39 29 40-29" fill="none" stroke="#bc7541" stroke-width="3"/><circle cx="221" cy="98" r="8" fill="#ec685f"/>','<path d="M169 87h103l-12 36h-80Z" fill="#b1673e"/><path d="M175 98h90m-85 12h82" stroke="#fcc37d" stroke-width="5"/><text x="202" y="72" fill="#fff" font-size="26">z Z</text>','<circle cx="250" cy="93" r="16" stroke="#fff9e9" stroke-width="8" fill="none"/><path d="M187 77h61q0 48-30 48t-31-48" fill="#fff9e9"/><ellipse cx="217" cy="78" rx="28" ry="6" fill="#84472f"/><path d="M207 63q12-8 0-19m20 20q11-10 0-20" stroke="#fff" stroke-width="3" fill="none"/>'];
@@ -125,14 +125,16 @@ function art(){
 function frame(html){
  render('<div class="lesson-shell stack s24"><div class="between">'+btn('leave()','← '+l('back'),'ghost')+'<span class="tag">'+course.level+' · '+(episode<0?esc(local(course.title)):cases24[episode][0])+'</span></div>'+html+'</div>','studio24')
 }
-function player(){return '<div class="controls24">'+btn('play(-1)','▶ '+l('listen'))+btn('play(-2)','🐢','ghost')+btn('stop()','■ '+l('stop'),'ghost')+'</div>'}
+function player(){return '<div class="controls24">'+btn('play(-1)','▶ '+l('listen'))+btn('play(-2)','🐢','ghost')+btn('stop()',state.base==='ru'?'■ Стоп':'■ '+l('stop'),'ghost')+'</div>'}
 function textPanel(){
  return split().map((line,i)=>'<div class="line24" dir="auto">'+btn('line('+i+')','▷','ghost')+(english()?line.split(/([a-z]+(?:[’\x27][a-z]+)*)/ig).map(w=>sound(w)?'<button class="token24" onclick="Studio24.token(this)">'+esc(w)+'</button>':esc(w)).join(''):esc(line)+ipa(line))+'</div>').join('')+'<div id="hint24" aria-live="polite"></div>'
 }
 function vocab(){return words.map(([a,b,icon],i)=>'<div class="v24">'+btn('play('+i+')','🔊','ghost')+'<div><strong dir="auto">'+esc(a)+'</strong>'+ipa(a)+'<span dir="auto">'+esc(b)+'</span></div></div>').join('')}
-function intro(listen=true){
+function intro(listen=false){
  mode=listen;
- frame('<div class="card stack">'+art()+'<div class="controls24">'+btn('intro(true)','🎧 '+L(2),listen?'secondary':'ghost')+btn('intro(false)','📖 '+l('text'),listen?'ghost':'secondary')+'</div>'+player()+'<details '+(listen?'':'open')+'><summary>'+L(1)+'</summary>'+textPanel()+'</details>'+btn('start()', (book.finished?'↻ '+l('retry'):l(book.index?'continue':'practice'))+' →','primary')+(book.miss.length?btn('retry()',L(8)+' · '+book.miss.length):'')+'</div><div class="card stack"><h2>'+l('words')+'</h2>'+vocab()+'</div>')
+ const toggle=listen?btn('intro(false)','📖 '+L(1),'primary'):btn('intro(true)',state.base==='ru'?'🎧 Скрыть текст':'🎧 '+L(2),'ghost');
+ const story=listen?'':'<article class="story25">'+textPanel()+'</article>';
+ frame('<div class="card stack storyCard25">'+art()+player()+toggle+story+btn('start()', (book.finished?'↻ '+l('retry'):l(book.index?'continue':'practice'))+' →','primary')+(book.miss.length?btn('retry()',L(8)+' · '+book.miss.length):'')+'</div><div class="card stack"><h2>'+l('words')+'</h2>'+vocab()+'</div>')
 }
 function start(){if(book.finished){book.finished=false;book.index=0;book.miss=[]}review=false;position=book.index;save();ask()}
 function retry(){review=true;position=book.miss[0];ask()}

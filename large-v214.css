@@ -89,3 +89,9 @@ header #header-tools .pill{font-size:17px;min-height:44px}
 #app .welcome-screen .welcome-language{max-width:48%}
 #app .course-pager button{min-width:52px}
 #app .art .sound-hint{font-size:26px!important}
+#app .storyCard25 .scene24{height:124px}
+#app .storyCard25 .controls24{display:grid;grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr)}
+#app .storyCard25 .controls24 button{padding-inline:3px;min-width:0}
+#app .story25{display:block;color:#f6f7ff;min-width:0}
+#app .story25 .line24{padding-block:8px}
+#app .story25 .token24{display:inline!important;white-space:normal}
