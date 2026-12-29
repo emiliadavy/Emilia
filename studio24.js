@@ -32,7 +32,7 @@ const english=()=>state.target==='en';
 const specials={hotel:[0,1,2,3],travel:[4,5,6,7],breakfast:[0,3],animals:[1],food:[3,7],publictransport:[4,5],weather:[6],restaurant:[7],time:[4],'v14-train-station':[4,5],vacation:[6,7],transport:[5],weatherplans:[6],petscare:[1],furniture:[2],numbers:[3,7],travelproblems:[4]};
 const idFor=(id,n)=>[state.base,state.target,n<0?id:'case'+n].join(':');
 function entry(c){
- const one=n=>{let s=state.studio24?.[idFor(c.id,n)];return btn('open('+n+')',(s?.finished?'✓ ':n<0?'🎧 ':'🐾 ')+(n<0?(english()?L(0):l('listen'))+' · '+l('practice'):cases24[n][0])+(s?.index&&!s.finished?' · '+s.index+'/'+s.total:'')+' →',n<0?'secondary':'ghost')};
+ const one=n=>{let s=state.studio24?.[idFor(c.id,n)];return btn('open('+n+')',(s?.finished?'✓ ':n<0?'🎧 ':'🐾 ')+(n<0?(english()?L(0):l('listen'))+' · '+l('practice'):cases24[n][0])+' →',n<0?'secondary':'ghost')};
  return '<div class="entrance24">'+one(-1)+(english()?(specials[c.id]||[]).map(one).join(''):'')+'</div>'
 }
 const pathOld=showPath;
@@ -132,13 +132,13 @@ function textPanel(){
 function vocab(){return words.map(([a,b,icon],i)=>'<div class="v24">'+btn('play('+i+')','🔊','ghost')+'<div><strong dir="auto">'+esc(a)+'</strong>'+ipa(a)+'<span dir="auto">'+esc(b)+'</span></div></div>').join('')}
 function intro(listen=true){
  mode=listen;
- frame('<div class="card stack">'+art()+'<div class="controls24">'+btn('intro(true)','🎧 '+L(2),listen?'secondary':'ghost')+btn('intro(false)','📖 '+l('text'),listen?'ghost':'secondary')+'</div>'+player()+'<details '+(listen?'':'open')+'><summary>'+L(1)+'</summary>'+textPanel()+'</details>'+btn('start()', (book.finished?'↻ '+l('retry'):l(book.index?'continue':'practice'))+' · '+book.index+'/'+questions.length+' →','primary')+(book.miss.length?btn('retry()',L(8)+' · '+book.miss.length):'')+'</div><div class="card stack"><h2>'+l('words')+' · '+words.length+'</h2>'+vocab()+'</div>')
+ frame('<div class="card stack">'+art()+'<div class="controls24">'+btn('intro(true)','🎧 '+L(2),listen?'secondary':'ghost')+btn('intro(false)','📖 '+l('text'),listen?'ghost':'secondary')+'</div>'+player()+'<details '+(listen?'':'open')+'><summary>'+L(1)+'</summary>'+textPanel()+'</details>'+btn('start()', (book.finished?'↻ '+l('retry'):l(book.index?'continue':'practice'))+' →','primary')+(book.miss.length?btn('retry()',L(8)+' · '+book.miss.length):'')+'</div><div class="card stack"><h2>'+l('words')+'</h2>'+vocab()+'</div>')
 }
 function start(){if(book.finished){book.finished=false;book.index=0;book.miss=[]}review=false;position=book.index;save();ask()}
 function retry(){review=true;position=book.miss[0];ask()}
 function ask(){
  locked=false;const [title,q,opts,why,audio]=questions[position];
- frame('<div class="card stack"><div class="between"><strong>'+title+'</strong><span>'+(review?'↻ '+book.miss.length:position+1+' / '+questions.length)+'</span></div>'+bar(position,questions.length)+(audio?btn('listenQ()','🔊 '+l('listen')):player())+'<div class="prompt24" dir="auto">'+esc(q)+(q&&audio?ipa(q):'')+'</div><div id="options24">'+shuffle(opts.map((_,i)=>i)).map(i=>btn('answer('+i+',this)',esc(opts[i]),'ghost')).join('')+'</div><div id="reply24" aria-live="polite"></div>'+btn('intro('+mode+')','← '+L(7),'ghost')+'</div>')
+ frame('<div class="card stack"><div class="between"><strong>'+title+'</strong><span>'+(review?'↻ '+book.miss.length:'')+'</span></div>'+bar(position,questions.length)+(audio?btn('listenQ()','🔊 '+l('listen')):player())+'<div class="prompt24" dir="auto">'+esc(q)+(q&&audio?ipa(q):'')+'</div><div id="options24">'+shuffle(opts.map((_,i)=>i)).map(i=>btn('answer('+i+',this)',esc(opts[i]),'ghost')).join('')+'</div><div id="reply24" aria-live="polite"></div>'+btn('intro('+mode+')','← '+L(7),'ghost')+'</div>')
 }
 function answer(i,el){
  if(locked)return;locked=true;const [title,q,opts,why,audio]=questions[position];
@@ -154,15 +154,12 @@ function next(){
  if(!locked)return;locked=false;
  if(review&&book.miss.length){book.miss.push(...book.miss.splice(0,book.miss[0]===position?1:0));retry();return}
  if(!book.finished){position=book.index;ask();return}
- frame('<div class="card stack result-center">'+art()+'<h2>'+(questions.length-book.miss.length)+' / '+questions.length+'</h2><p>'+esc(local(course.title))+' · '+book.paid.length*2+' XP</p>'+(book.miss.length?btn('retry()',L(8)+' · '+book.miss.length,'primary'):'')+btn('intro(false)',L(7))+btn('leave()',l('finish'),'ghost')+'</div>')
+ frame('<div class="card stack result-center">'+art()+'<h2>'+Math.round(100*(questions.length-book.miss.length)/questions.length)+'%'+'</h2><p>'+esc(local(course.title))+' · '+book.paid.length*2+' XP</p>'+(book.miss.length?btn('retry()',L(8)+' · '+book.miss.length,'primary'):'')+btn('intro(false)',L(7))+btn('leave()',l('finish'),'ghost')+'</div>')
 }
 let fromShelf=false,section=0;
 const priorHome=home,priorProgress=showProgress;
-function counts(){
- const all=Object.entries(state.studio24||{}).filter(([id])=>id.startsWith(state.base+':'+state.target+':')).map(([,v])=>v);
- return all.filter(v=>v.finished).length+' / '+(availableCourse().length+(english()?8:0))
-}
-function portal(){return '<div class="entrance24">'+btn('shelf(0)','🎧 '+(english()?L(0):l('listen'))+' · '+counts()+' →')+'</div>'}
+
+function portal(){return '<div class="entrance24">'+btn('shelf(0)','🎧 '+(english()?L(0):l('listen'))+' →')+'</div>'}
 if(app.querySelector(".dashboard-v9 .course-list"))app.querySelector(".course-list").insertAdjacentHTML("beforebegin",portal());
 home=function(){priorHome();app.querySelector('.dashboard-v9 .course-list')?.insertAdjacentHTML('beforebegin',portal())};
 showProgress=function(){priorProgress();app.querySelector('.grid')?.insertAdjacentHTML('beforebegin',portal())};
@@ -171,9 +168,9 @@ function shelf(p=0){
  const lib=availableCourse(),rows=lib.map((c,i)=>[i,-1,c.level+' · '+local(c.title)]).filter(([i])=>lib[i].level===levelFilter);
  if(english()&&levelFilter==='A2')rows.unshift(...cases24.map((k,n)=>[lib.findIndex(c=>c.id===(n<4?'hotel':'travel')),n,'🐾 '+k[0]]));
  const pages=Math.ceil(rows.length/9);
- render('<div class="lesson-shell stack s24"><div class="between">'+btn('exitShelf()','← '+l('back'),'ghost')+'<b>🎧 '+(english()?L(0):l('listen'))+' · '+counts()+'</b></div><div class="controls24">'+LEVELS.map(([z],i)=>btn('level('+i+')',z,z===levelFilter?'secondary':'ghost')).join('')+'</div>'+rows.slice(p*9,p*9+9).map(([i,n,label])=>{
+ render('<div class="lesson-shell stack s24"><div class="between">'+btn('exitShelf()','← '+l('back'),'ghost')+'<b>🎧 '+(english()?L(0):l('listen'))+'</b></div><div class="controls24">'+LEVELS.map(([z],i)=>btn('level('+i+')',z,z===levelFilter?'secondary':'ghost')).join('')+'</div>'+rows.slice(p*9,p*9+9).map(([i,n,label])=>{
  let r=state.studio24?.[idFor(lib[i].id,n)];
- return btn('pick('+i+','+n+')',(r?.finished?'✓ ':n<0?lib[i].icon+' ':'')+esc(label)+(r?.index?' · '+r.index+'/'+r.total:'')+(r?.miss.length?' ↻ '+r.miss.length:''),'ghost')
+ return btn('pick('+i+','+n+')',(r?.finished?'✓ ':n<0?lib[i].icon+' ':'')+esc(label)+(r?.miss.length?' ↻ '+r.miss.length:''),'ghost')
  }).join('')+'<div class="between">'+(p?btn('shelf('+(p-1)+')','‹','ghost'):'<span></span>')+'<strong>'+(p+1)+' / '+pages+'</strong>'+(p+1<pages?btn('shelf('+(p+1)+')','›','ghost'):'<span></span>')+'</div></div>','studio24')
 }
 

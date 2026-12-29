@@ -1,0 +1,91 @@
+/* Reading sizes for lessons, controls and navigation */
+:root{--copy:clamp(20px,1.35rem,24px);--note:clamp(18px,1.15rem,21px)}
+body #app{font-size:var(--copy);line-height:1.42}
+#app :is(p,button,select,input,textarea,summary,label,.small,.muted,.tag,.note,.course-pair,.level-caption,.flip-label,.ipa24,.feedback,.pill,.v24,.translation,.readtext,.prompt24,.line24,#reply24){font-size:var(--copy)!important;line-height:1.38!important;overflow-wrap:anywhere}
+#app :is(small,.small,.muted,.tag,.note,.course-pair,.flip-label,.ipa24,.stage-card p,.quick strong,.avatar-choice,.avatar-choice span,.level-caption strong,.basic-tile span,.look-option small,.profile16-card .ghost){font-size:var(--note)!important;line-height:1.32!important}
+#app :is(.muted,.note,.course-pair,.small){color:#d7dcf3}
+#app :is(.stage-card strong,.course-row h3,.level strong,.s24 .v24 strong,.between strong,.basic-tile strong,.choice,.match-grid button,.s24 #options24 button,.s24 .token24,.s24 .line24,.prompt24,.readtext,.translation,.dialogue-bubble){font-size:clamp(22px,1.42rem,26px)!important;line-height:1.36!important}
+#app :is(h1,h2,h3,.phrase,.flip-card strong){line-height:1.2!important;letter-spacing:normal;overflow-wrap:anywhere}
+#app h1{font-size:clamp(29px,2rem,40px)!important}
+#app h2{font-size:26px!important}
+#app h3{font-size:23px!important}
+#app :is(.phrase,.flip-card strong){font-size:clamp(30px,2rem,40px)!important}
+#app :is(.course-row,.path-row,.choice,.stage-card,.quick,.primary,.secondary,.ghost,.basic-tile,.iconbutton,.level){min-height:48px;height:auto!important;white-space:normal!important;overflow:visible}
+#app .course-row.topic{grid-template-columns:64px minmax(0,1fr) 16px;gap:8px;padding:7px 10px}
+#app :is(.course-row,.topic-head) .tile-art,#wordList .tile-art{font-size:43px!important;width:64px!important;height:64px!important;flex:none}
+#app .course-row h3{white-space:normal;overflow:visible;display:block}
+#app .course-row .progress{height:6px;margin-top:6px}
+#app .course-levels .level{padding:4px 1px}
+#app .course-pager button{font-size:30px!important;padding:0 12px}
+#app .s24 .line24{line-height:1.55!important}
+#app .s24 .token24{line-height:inherit!important}
+#app .scene24{height:166px}
+#app .scene24 b{font-size:64px}
+#app .art.interactive-art{font-size:100px!important;min-height:148px}
+#app .s24 .controls24 button{font-size:19px!important;padding:9px}
+#app :is(.between,.row){flex-wrap:wrap;row-gap:8px}
+#app :is(.card,.stack,.lesson-shell,.between>*,.course-list,.course-row>div,.path-rows,.stage-card,.topic-head>div,.grid>*,.word-bank,.match-grid>*){min-width:0;max-width:100%}
+#app .lesson-shell{gap:12px}
+#app .lesson-shell .card{padding:14px}
+#app .entrance24{grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr))}
+#app .entrance24 button{padding:10px!important}
+#app .bottom button,#nav.bottom button{font-size:16px!important;line-height:1.2;overflow-wrap:anywhere;white-space:normal;min-width:0}
+#nav.bottom button span{font-size:27px}
+header .companion-nav23 .companion-face23,.welcome-screen .companion-nav23 .companion-face23{width:72px;height:72px}
+header .companion-nav23 .companion-nav-name23,#app .companion-nav23 .companion-nav-name23{font-size:21px!important}
+header #header-tools .pill{font-size:17px;min-height:44px}
+#app .companion-nav23{gap:7px}
+#app .welcome-screen .welcome-language{min-height:48px}
+#app .welcome-select{font-size:18px!important}
+#app .welcome-screen{padding-top:max(18px,env(safe-area-inset-top))}
+#app .welcome-screen .welcome-orbit{margin-top:20px}
+@media(max-width:600px){
+ #app .stage-grid,#app .course-shortcuts:has(>:nth-child(3)){grid-template-columns:1fr}
+ #app .avatar-choices{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #app .avatar-choices .avatar-art{width:82px!important;height:82px!important}
+ #app .course-shortcuts,#app .basic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #app .lesson-shell .stage-card{padding:12px;gap:10px}
+ header .companion-nav23 .companion-face23,.welcome-screen .companion-nav23 .companion-face23{width:66px;height:66px}
+ header #brand{flex-direction:column;line-height:.9;letter-spacing:-1px;font-size:20px}
+ header #header-tools .profile16-header{font-size:0;gap:0}
+ header .profile16-header-xp{font-size:17px}
+ header .inner>.companion-nav23{max-width:calc(100% - 176px)}
+ #app .companion-nav-name23,header .companion-nav-name23{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+ #app .welcome-screen .welcome-language{max-width:44%}
+ #app .welcome-screen>.companion-nav23{max-width:50%}
+}
+#app .welcome-screen .welcome-select{max-width:100%;width:100%;min-width:0;padding-inline:5px}
+#app .welcome-language{min-width:0}
+#app .lesson-shell .art:not(.interactive-art){font-size:76px!important;min-height:110px!important;height:auto}
+#app .lesson-shell .art .card-photo{width:156px!important;height:156px!important}
+#app .stage-card>span:first-child{font-size:36px!important;flex:none}
+#app .avatar-choice strong{font-size:19px!important;line-height:1.3}
+#app .avatar-tabs,#app .look-tabs{display:flex;flex-wrap:wrap}
+#app :is(.avatar-tabs,.look-tabs) button{flex:1 1 auto;padding:10px;font-size:19px!important}
+#app .course-setup .levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:7px}
+#app .course-setup .levels .level{display:flex;align-items:center;text-align:start;gap:14px;padding:8px 14px}
+#app .course-setup .levels .level strong{flex:none}
+#app .learn-card+.row>button{flex:auto;min-width:fit-content}
+#app .learn-card+.row>button:disabled{display:none}
+#app .learn-card+.row{flex-wrap:wrap}
+#app .lesson-shell .card .row>button{flex:auto}
+#app .lesson-shell .card .row>button.iconbutton{flex:none}
+#nav.bottom .inner{justify-content:space-evenly}
+#nav.bottom .inner button{flex:1 1 auto;padding-inline:2px;word-break:normal;hyphens:auto}
+#app .pulse-coach strong,#app .pulse-coach small,#app .pulse-band strong{font-size:18px!important}
+@media(max-width:365px){
+ #app .welcome-screen .welcome-language{max-width:43%}
+ #app .welcome-screen>.companion-nav23{inset-inline-start:6px;max-width:51%}
+ #app .welcome-screen>.companion-nav23 .companion-nav-name23{font-size:19px!important}
+ #app .entrance24 button{font-size:20px!important}
+}
+#app .companion-short .avatar-art{width:58px!important;height:58px!important}
+#app :is(.pulse-coach,.pulse-band) .avatar-art{width:46px!important;height:46px!important}
+#app .pulse-name,#app .welcome-screen strong,#app .course-pager strong{font-size:18px!important}
+#app .dash-heading>div{min-width:0;overflow-wrap:anywhere}
+#app .course-setup .levels .level{flex-direction:row!important;justify-content:flex-start!important}
+#app .welcome-screen .welcome-select{appearance:none;text-align:center;padding:6px 0}
+#app .welcome-language{width:min(190px,44%)}
+#app .welcome-screen .welcome-language{max-width:48%}
+#app .course-pager button{min-width:52px}
+#app .art .sound-hint{font-size:26px!important}
