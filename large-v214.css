@@ -136,3 +136,27 @@ header #header-tools .pill{font-size:17px;min-height:44px}
  #app .welcome-screen .welcome-subtitle{font-size:19px!important}
  #app .welcome-screen h1{font-size:25px!important}
 }
+/* Each screen reserves the device cutout once, including standalone iOS. */
+:root{--cutout218:env(safe-area-inset-top,0px);--home218:env(safe-area-inset-bottom,0px)}
+body>header:has(.companion-nav23){padding-top:calc(var(--cutout218) + 7px);padding-bottom:5px}
+body:has(.welcome-screen) #app{padding-block:0!important}
+#app .welcome-screen{padding-top:calc(var(--cutout218) + 17px);padding-bottom:max(12px,var(--home218));min-height:100%;height:auto}
+#app .welcome-screen>.companion-nav23{top:calc(var(--cutout218) + 8px)}
+#nav.bottom:not(.hidden){padding-bottom:max(4px,var(--home218))}
+.companion-nav23{cursor:default}
+body .companion-nav23 button,#app .companion-nav23 button{padding:0;background:transparent;color:inherit;border:0;box-shadow:none;min-height:44px;min-width:0;cursor:pointer}
+.companion-nav23 .face218{display:flex;flex:none;align-items:center}
+.companion-nav23 button.companion-nav-name23{text-align:start;line-height:1.15!important}
+.companion-nav23 button:focus-visible{outline:2px solid #c7f575;outline-offset:2px}
+#app .course-setup .levels,#app .levels218,#app .course-levels{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px;direction:ltr;width:100%}
+#app .course-setup .levels .level,#app .levels218 button,#app .course-levels .level{display:flex;align-items:center;justify-content:center!important;min-width:0;width:100%;padding:6px 0!important;min-height:48px;white-space:nowrap!important}
+#app .levels218 .secondary,#app .level.selected{color:#d8ffa3;background:#2c3c39;border:1px solid #b2dc80}
+#app .course-setup.setup-v11{margin:0 auto;width:100%;gap:clamp(10px,1.8dvh,20px)}
+#app .setup-v11 .card{padding:clamp(10px,1.6dvh,18px)}
+#app .setup-v11 .setup-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#app .setup-actions button:last-child:nth-child(odd){grid-column:1/-1}
+@media(max-width:360px){#app .course-setup .levels,#app .course-levels{gap:4px}#app .setup-v11 .setup-actions button{padding-inline:3px}}
+@media(max-height:870px){
+ #app .course-setup.setup-v11{gap:9px}
+ #app .setup-v11 .card{padding:10px;gap:8px}
+}

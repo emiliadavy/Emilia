@@ -2,11 +2,16 @@ function companionFace23(id=state.avatar){
  return '<span class="companion-face23 face-'+esc(id)+'" aria-hidden="true">'+avatarArt(id,state.gear,'footer-face23')+'</span>';
 }
 function companionButton23(){
- const name=currentProfile16()?.name?.trim() || (page==='welcome'?'':companionName22());
- return '<button class="companion-nav23'+(page==='avatar'?' active':'')+'" onclick="showCompanionPicker22()" title="'+esc(name||chooseTitle22())+'" aria-label="'+esc(chooseTitle22()+(name?': '+name:''))+'">'+companionFace23()+(name?'<span class="companion-nav-name23">'+esc(name)+'</span>':'')+'</button>';
+ const profile=currentProfile16()?.name?.trim();
+ const name=profile || (page==='welcome'?'':companionName22());
+ const face='<button type="button" class="face218" onclick="showCompanionPicker22()" aria-label="'+esc(chooseTitle22())+'">'+companionFace23()+'</button>';
+ const label=name?'<button type="button" class="companion-nav-name23" dir="auto" onclick="showProfile16(0)" title="'+esc(p16('title'))+'">'+esc(name)+'</button>':'';
+ return '<div class="companion-nav23">'+face+label+'</div>';
 }
 header=function(){
  oldHeader22();
+ const points=$('header-tools').querySelector?.('button:nth-child(2)');
+ if(points)points.innerHTML='<span class="profile16-header-xp">⚡ '+state.xp+'</span>';
  $('header-tools').querySelector?.('.header-pulse')?.remove();
  app.querySelector?.('.welcome-companion22')?.remove();
  document.querySelectorAll('.companion-nav23').forEach(button=>button.remove());

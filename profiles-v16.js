@@ -50,8 +50,14 @@ function submitProfile16(event,create){event.preventDefault();const name=$('prof
 function profileBack16(){if(state.configured)home();else showWelcome()}
 function showProfile16(p=profilePage16){stopVoice();const mine=currentProfile16(),others=profiles16.entries.filter(x=>x.id!==mine.id);const pages=Math.max(1,Math.ceil(others.length/2));profilePage16=Math.max(0,Math.min(p,pages-1));render('<div class="lesson-shell stack profile16"><div class="between"><button class="ghost" onclick="profileBack16()">← '+esc(l('back'))+'</button><span class="tag">'+esc(p16('active'))+'</span></div><h1>'+esc(p16('title'))+'</h1><div class="card row profile16-card">'+avatarArt(state.avatar,state.gear,'big')+'<div style="min-width:0;flex:1"><h2 dir="auto">'+esc(profileName16(mine))+'</h2><p class="muted">'+lang(state.target)[2]+' '+esc(displayLang(state.target))+' · '+esc(state.level)+'</p><strong>⚡ '+state.xp+' XP</strong></div><button class="ghost" onclick="profileForm16(false)">✎ '+esc(p16('edit'))+'</button></div><button class="primary full" onclick="profileForm16(true)">＋ '+esc(p16('create'))+'</button>'+(others.length?'<h2>'+esc(p16('switch'))+'</h2>'+others.slice(profilePage16*2,profilePage16*2+2).map(p=>'<button class="secondary full profile16-switch" onclick="switchByIndex16('+profiles16.entries.indexOf(p)+')">👤 <span dir="auto">'+esc(profileName16(p))+'</span> ›</button>').join('')+(pages>1?'<div class="course-pager"><button class="ghost" onclick="showProfile16('+(profilePage16-1)+')" '+(profilePage16===0?'disabled':'')+'>‹</button><span>'+(profilePage16+1)+' / '+pages+'</span><button class="ghost" onclick="showProfile16('+(profilePage16+1)+')" '+(profilePage16===pages-1?'disabled':'')+'>›</button></div>':''):'')+'<p class="muted small">'+esc(p16('local'))+'</p><p id="profile-error16" role="status" class="small"></p><button class="ghost full" onclick="showProgress()">📈 '+esc(l('progress'))+'</button><button class="ghost full" onclick="profileBack16()">'+esc(state.configured?l('continue'):l('start'))+' →</button></div>','profile')}
 function switchByIndex16(index){const p=profiles16.entries[index];if(p)loadProfile16(p.id)}
-const headerBefore16=header;
-header=function(){headerBefore16();const tools=$('header-tools');if(!tools.querySelector)return;const xpButton=tools.querySelector('button:nth-child(2)');if(xpButton){xpButton.setAttribute('onclick','showProfile16(0)');xpButton.setAttribute('aria-label',p16('title')+' · '+state.xp+' XP');xpButton.innerHTML='👤 <span class="profile16-header-name">'+esc(currentProfile16().name||p16('title'))+'</span><span class="profile16-header-xp">⚡ '+state.xp+'</span>';xpButton.classList.add('profile16-header')}};
 const settingsBefore16=showSettings;
-showSettings=function(){settingsBefore16();const head=app.querySelector?.('.course-setup h1');if(head){const btn=document.createElement('button');btn.className='ghost profile16-settings';btn.textContent='👤 '+profileName16();btn.onclick=()=>showProfile16(0);head.after(btn)}};
+showSettings=function(){
+ settingsBefore16();
+ if(currentProfile16()?.name?.trim())return;
+ const actions=app.querySelector?.('.setup-actions');
+ if(actions){
+  const btn=document.createElement('button');
+  btn.className='ghost';btn.textContent=p16('title');btn.onclick=()=>showProfile16(0);actions.append(btn);
+ }
+};
 if(page==='welcome'&&app.querySelector)showWelcome();
