@@ -32,3 +32,9 @@ body:has(.bottom.hidden) #app{padding-bottom:max(12px,env(safe-area-inset-bottom
  header .companion-nav23{max-width:min(38vw,calc(100vw - 245px))}
 }
 header #brand{margin-inline:auto}
+
+#nav .companion-nav23,#nav.companion-only23{display:none!important}
+header .inner>.companion-nav23{order:-1;align-self:flex-start}
+[dir=rtl] header .inner>.companion-nav23{order:1}
+[dir=rtl] .welcome-screen>.companion-nav23{inset-inline-start:auto;left:16px}
+[dir=rtl] .welcome-screen .welcome-language{align-self:flex-start}

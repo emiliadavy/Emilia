@@ -14,7 +14,7 @@ const AUDIO19_VOICES={
  hi:/\b(lekha|sangeeta|swara|madhur|hemant|kalpana)\b/i,
  ja:/\b(kyoko|otoya|hattori|nanami|keita|ayumi|haruka|ichiro)\b|京子|音也|七海/i
 };
-const AUDIO19_BAD=/\b(bad news|bahh|bells|boing|bubbles|cellos|good news|jester|junior|organ|ralph|superstar|trinoids|whisper|wobble|zarvox|albert|fred|novelty|whispering)\b/i;
+const AUDIO19_BAD=/\b(bad news|bahh|bells|boing|bubbles|cellos|good news|jester|junior|organ|ralph|superstar|trinoids|whisper|wobble|zarvox|albert|fred|novelty|whispering|cathy)\b/i;
 const AUDIO19_BASIC=/\b(compact|espeak|festival|flite|mbrola|robotic|sapi4|sam)\b/i;
 const AUDIO19_HIGH=/\b(natural|neural|wavenet|wave net|studio|chirp)\b|自然音声|自然语音|自然語音/i;
 const AUDIO19_PREMIUM=/\b(premium|high quality|high-quality|siri)\b|プレミアム|高品質|高质量|премиум/i;

@@ -9,7 +9,9 @@ header=function(){
  oldHeader22();
  $('header-tools').querySelector?.('.header-pulse')?.remove();
  app.querySelector?.('.welcome-companion22')?.remove();
- document.querySelector?.('.companion-nav23')?.remove();
+ document.querySelectorAll('.companion-nav23').forEach(button=>button.remove());
+ nav.classList.remove('companion-only23');
+ nav.classList.toggle('hidden',!state.configured||!['home','words','progress','settings','avatar','lab'].includes(page));
  const courseButton=$('header-tools').querySelector?.('.pill:first-child');
  if(courseButton){
   const label=courseButton.textContent;
