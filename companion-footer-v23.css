@@ -38,3 +38,30 @@ header .inner>.companion-nav23{order:-1;align-self:flex-start}
 [dir=rtl] header .inner>.companion-nav23{order:1}
 [dir=rtl] .welcome-screen>.companion-nav23{inset-inline-start:auto;left:16px}
 [dir=rtl] .welcome-screen .welcome-language{align-self:flex-start}
+
+/* Larger portrait inside the existing top bar */
+.companion-nav23{max-width:320px;gap:10px;color:#fafaff}
+.companion-nav23 .companion-face23{width:62px;height:62px;border:2px solid #aa9bfc}
+.companion-nav23 .companion-nav-name23{font-size:21px!important;font-weight:700;line-height:1.22}
+header:has(.companion-nav23){padding-block:4px}
+header .inner>.companion-nav23{align-self:center;max-width:42%}
+header #header-tools .pill{font-size:16px;min-height:40px}
+.welcome-screen>.companion-nav23{max-width:48%}
+@media(max-width:600px){
+ .companion-nav23{gap:7px}
+ .companion-nav23 .companion-face23{width:52px;height:52px}
+ .companion-nav23 .companion-nav-name23{font-size:18px!important}
+ header .inner>.companion-nav23{max-width:calc(100% - 214px)}
+ header #header-tools .pill{font-size:15px}
+}
+@media(max-width:395px){
+ header #brand{flex-direction:column;line-height:.86;letter-spacing:-1px;font-size:18px}
+ header .inner>.companion-nav23{max-width:calc(100% - 188px)}
+}
+@media(max-width:355px){
+ header #header-tools .profile16-header{font-size:0;gap:0}
+ header .profile16-header-xp{font-size:15px}
+ header .inner>.companion-nav23{max-width:calc(100% - 165px)}
+}
+header .inner:has(.companion-nav23) #brand{margin-inline:auto!important}
+header .inner:has(.companion-nav23) #header-tools{margin-inline:0!important;flex:0 1 auto}
