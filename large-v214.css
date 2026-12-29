@@ -95,3 +95,44 @@ header #header-tools .pill{font-size:17px;min-height:44px}
 #app .story25{display:block;color:#f6f7ff;min-width:0}
 #app .story25 .line24{padding-block:8px}
 #app .story25 .token24{display:inline!important;white-space:normal}
+/* Launch screen */
+#app .welcome-screen{gap:12px;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+#app .welcome-core{width:100%;flex:1 0 auto;gap:7px}
+#app .welcome-screen .welcome-orbit{width:min(310px,75vw,34dvh);margin:18px auto 10px}
+#app .welcome-screen .welcome-course{display:flex;width:100%;justify-content:center;align-items:center;gap:12px;min-height:60px;padding:8px 18px;background:linear-gradient(115deg,#27294a,#20253f);border:1px solid #79759e;border-radius:20px;cursor:pointer;color:#f5f4ff}
+#app .welcome-course strong{font-size:22px!important;line-height:1.28}
+#app .welcome-course span:last-child{font-size:26px;color:#c7f575;line-height:1;margin-top:-8px}
+#app .welcome-course:is(:focus-visible,:hover){border-color:#c7f575}
+#app .welcome-screen .welcome-course:active{background:#393866}
+#app .welcome-actions{gap:12px}
+#app .welcome-orbit .orbit26,#app .glints26{position:absolute;inset:0;pointer-events:none}
+#app .welcome-orbit .orbit-flag{animation:none}
+.glints26 i{position:absolute;font:normal 23px/1 system-ui;color:#fff4b1;text-shadow:0 0 12px #fff3a1;opacity:0}
+.glints26 i:nth-child(1){left:18%;top:24%}
+.glints26 i:nth-child(2){right:17%;top:59%;color:#e4e6ff;font-size:30px}
+.glints26 i:nth-child(3){right:28%;top:15%;font-size:17px}
+.glints26 i:nth-child(4){left:25%;bottom:16%;font-size:15px;color:#c8ff90}
+@keyframes circle26{to{transform:rotate(360deg)}}
+@keyframes upright26{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(-360deg)}}
+@keyframes heart26{0%,100%{transform:scale(1)}18%{transform:scale(1.09)}35%{transform:scale(.99)}51%{transform:scale(1.055)}76%{transform:scale(1)}}
+@keyframes glint26{0%,64%,100%{opacity:0;transform:scale(.25) rotate(-30deg)}78%{opacity:1;transform:scale(1.12) rotate(6deg)}92%{opacity:0;transform:scale(.5) rotate(35deg)}}
+@media(prefers-reduced-motion:no-preference){
+ #app .orbit26{animation:circle26 52s linear infinite}
+ #app .welcome-orbit .orbit-flag{animation:upright26 52s linear infinite}
+ #app .welcome-orbit .welcome-pulse{animation:heart26 1.65s ease-in-out infinite}
+ #app .welcome-orbit .welcome-glow{animation:heart26 1.65s ease-in-out infinite}
+ #app .glints26 i{animation:glint26 4.8s ease-in-out infinite}
+ #app .glints26 i:nth-child(1){animation-delay:-3s}
+ #app .glints26 i:nth-child(2){animation-delay:-2.3s}
+ #app .glints26 i:nth-child(3){animation-delay:-1s}
+ #app .glints26 i:nth-child(4){animation-delay:-.5s}
+}
+@media(max-height:760px){#app .welcome-screen .welcome-orbit{width:min(67vw,29dvh);margin:16px auto 4px}#app .welcome-screen h1{font-size:27px!important;margin-top:3px}#app .welcome-core{gap:4px}}
+@media(max-height:620px) and (max-width:390px){
+ #app .welcome-screen{gap:7px;padding:12px 10px}
+ #app .welcome-actions{gap:7px}
+ #app .welcome-screen .welcome-orbit{margin:19px auto 0;width:26dvh}
+ #app .welcome-screen .welcome-course{min-height:50px;padding:4px 8px}
+ #app .welcome-screen .welcome-subtitle{font-size:19px!important}
+ #app .welcome-screen h1{font-size:25px!important}
+}

@@ -2,8 +2,8 @@ function companionFace23(id=state.avatar){
  return '<span class="companion-face23 face-'+esc(id)+'" aria-hidden="true">'+avatarArt(id,state.gear,'footer-face23')+'</span>';
 }
 function companionButton23(){
- const name=currentProfile16()?.name?.trim() || companionName22();
- return '<button class="companion-nav23'+(page==='avatar'?' active':'')+'" onclick="showCompanionPicker22()" title="'+esc(name)+'" aria-label="'+esc(chooseTitle22()+': '+name)+'">'+companionFace23()+'<span class="companion-nav-name23">'+esc(name)+'</span></button>';
+ const name=currentProfile16()?.name?.trim() || (page==='welcome'?'':companionName22());
+ return '<button class="companion-nav23'+(page==='avatar'?' active':'')+'" onclick="showCompanionPicker22()" title="'+esc(name||chooseTitle22())+'" aria-label="'+esc(chooseTitle22()+(name?': '+name:''))+'">'+companionFace23()+(name?'<span class="companion-nav-name23">'+esc(name)+'</span>':'')+'</button>';
 }
 header=function(){
  oldHeader22();
@@ -23,3 +23,4 @@ header=function(){
  else $('brand').insertAdjacentHTML?.('beforebegin',companionButton23());
 };
 header();
+

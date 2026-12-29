@@ -52,8 +52,6 @@ function showProfile16(p=profilePage16){stopVoice();const mine=currentProfile16(
 function switchByIndex16(index){const p=profiles16.entries[index];if(p)loadProfile16(p.id)}
 const headerBefore16=header;
 header=function(){headerBefore16();const tools=$('header-tools');if(!tools.querySelector)return;const xpButton=tools.querySelector('button:nth-child(2)');if(xpButton){xpButton.setAttribute('onclick','showProfile16(0)');xpButton.setAttribute('aria-label',p16('title')+' · '+state.xp+' XP');xpButton.innerHTML='👤 <span class="profile16-header-name">'+esc(currentProfile16().name||p16('title'))+'</span><span class="profile16-header-xp">⚡ '+state.xp+'</span>';xpButton.classList.add('profile16-header')}};
-const welcomeBefore16=showWelcome;
-showWelcome=function(){welcomeBefore16();const actions=app.querySelector?.('.welcome-actions');if(actions){const btn=document.createElement('button');btn.className='welcome-secondary';btn.textContent='👤 '+profileName16();btn.onclick=()=>showProfile16(0);actions.append(btn)}};
 const settingsBefore16=showSettings;
 showSettings=function(){settingsBefore16();const head=app.querySelector?.('.course-setup h1');if(head){const btn=document.createElement('button');btn.className='ghost profile16-settings';btn.textContent='👤 '+profileName16();btn.onclick=()=>showProfile16(0);head.after(btn)}};
 if(page==='welcome'&&app.querySelector)showWelcome();
