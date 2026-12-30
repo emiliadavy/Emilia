@@ -14,9 +14,9 @@ const labels={
  ar:['قصص','النص','استمع أولاً','ماذا سمعت؟','القواعد','صحيح','خطأ','إلى النص','مراجعة الأخطاء']};
 const L=n=>(labels[state.base]||labels.en)[n],say=(en,ru,it)=>state.base==='ru'?ru:state.base==='it'?it:en;
 const sound=(s,c=state.target)=>typeof sounds24==='undefined'?'':sounds24[c]?.[s]||sounds24[c]?.[s.toLowerCase()]||'';
-function ipa(s,c=state.target){
- const p=sound(s,c)||(c==='en'?s.match(/[a-z]+(?:['’][a-z]+)*/gi)?.map(w=>sound(w,c)).filter(Boolean).join(' '):'');
- return p?'<span class="ipa24" dir="auto">'+(['zh','ja'].includes(c)?esc(p):'/'+esc(p)+'/')+'</span>':''
+function ipa(s,c=state.target){if(state.hideIPA225)return '';
+ const p=(c==='hi'?translit225(s,c):c==='ar'?translit225(sound(s,c),c):sound(s,c))||(c==='en'?s.match(/[a-z]+(?:['’][a-z]+)*/gi)?.map(w=>sound(w,c)).filter(Boolean).join(' '):'');
+ return p?'<span class="ipa24" dir="auto">'+(['zh','ja','hi','ar'].includes(c)?esc(p):'/'+esc(p)+'/')+'</span>':''
 }
 const btn=(a,t,cl='secondary')=>'<button class="'+cl+'" onclick="Studio24.'+a+'">'+t+'</button>';
 const oldBasics=showBasics;
@@ -31,6 +31,12 @@ let course,episode=-1,book,passage,words,questions,position,mode,review,locked,r
 const english=()=>state.target==='en';
 const specials={hotel:[0,1,2,3],travel:[4,5,6,7],breakfast:[0,3],animals:[1],food:[3,7],publictransport:[4,5],weather:[6],restaurant:[7],time:[4],'v14-train-station':[4,5],vacation:[6,7],transport:[5],weatherplans:[6],petscare:[1],furniture:[2],numbers:[3,7],travelproblems:[4]};
 const idFor=(id,n)=>[state.base,state.target,n<0?id:'case'+n].join(':');
+const previousReading225=startReading
+startReading=function(){
+ const c=active&&findTopic(active.parentId||active.id)
+ if(!c)return previousReading225()
+ fromShelf=false;course=c;prepare(-1);intro(false)
+}
 function entry(c){
  const one=n=>{let s=state.studio24?.[idFor(c.id,n)];return btn('open('+n+')',(s?.finished?'✓ ':n<0?'🎧 ':'🐾 ')+(n<0?L(0)+' · '+l('practice'):cases24[n][0])+' →',n<0?'secondary':'ghost')};
  return '<div class="entrance24">'+one(-1)+'</div>'
@@ -134,7 +140,7 @@ function globalStory(c,index){
  const rowsCore=c.items.filter(x=>/^\d+$/.test(x.id.slice(c.id.length+1))).map(x=>[t(x),native(x),x.icon])
  const pack=anchors222[c.id]
  const rows=pack?pack[lang].map((x,i)=>[x,pack[base][i],c.icon]).concat(rowsCore):rowsCore
- const distinct=[...new Map(rows.map(r=>[r[0],r])).values()]
+ const distinct=[...new Map((new Set(rows.map(r=>r[0])).size>=3?rows:c.items.map(i=>[t(i),native(i),i.icon])).map(r=>[r[0],r])).values()]
  const sentence=r=>/[.?!。？！؟।]$/.test(r[0].trim())
  const phrases=distinct.filter(r=>!sentence(r)),lines=distinct.filter(sentence)
  const pool=phrases.length>=3?phrases:distinct
@@ -175,6 +181,11 @@ function globalStory(c,index){
  const statement=variants[3+level]+': «'+values[truth?2:1]+'»'
  const detail=[L(5)+' / '+L(6),statement,[L(truth?6:5),L(truth?5:6)],b,null,b]
  const quiz=[firstQ,tf,secondQ,gapQ,detail]
+ if(lang==='hi'&&mini?.includes('आप कैसे हैं?')&&c.id==='greetings'){
+  const polite=[L(4)+' · आप + हैं','आप कैसे ___?',['हैं','हो','हूँ'],base==='ru'?'В вежливом обращении с आप ставим हैं. Сравни с तुम कैसे हो?':'Use हैं with respectful आप, even for one person. Compare तुम कैसे हो?',null,'आप कैसे हैं?']
+  quiz.unshift([by,base==='ru'?'Когда собеседники увидятся снова?':'When will they meet again?',['कल','आज','अभी'],'कल मिलते हैं!',null,'कल मिलते हैं!'])
+  Object.assign(primary,polite)
+ }
  const used=[...chosen,...(insert?extra:[])]
  if(insert&&extra.length){
   const r=extra[0],others=distinct.filter(x=>x[1]!==r[1])
@@ -214,6 +225,10 @@ function prepare(n){
  }
  if(english()){
   notes=makeNotes(passage+(k?'':' '+sequel219[c.id]))
+  if(state.base==='hi'){
+   const tips={'is ↔ are':'he, she, it के साथ is और you, we, they के साथ are लगाएँ।','was ↔ were':'भूतकाल में I, he, she, it के साथ was और you, we, they के साथ were आता है।','has ↔ have':'वर्तमान काल में he, she, it के साथ has और I, you, we, they के साथ have आता है।','Past perfect':'बीती हुई दो घटनाओं में पहले हुई घटना के लिए had और क्रिया का तीसरा रूप लगाएँ।','modal + verb':'can, should या must के बाद क्रिया का मूल रूप बिना to के आता है।','a ↔ an':'अगले शब्द की पहली ध्वनि सुनें। स्वर से पहले an और व्यंजन से पहले a लगाएँ।','Prepositions':'पूरे वाक्यांश को याद करें और वही संबंधसूचक शब्द चुनें जो आपने सुना।','Linking words':'because कारण बताता है, but विरोध और so परिणाम। वाक्य के दोनों हिस्सों का संबंध देखें।','the':'किसी खास या पहले से ज्ञात चीज़ के लिए the लगाएँ।','Present simple':'he, she, it या एक व्यक्ति के नाम के साथ क्रिया में आम तौर पर -s या -es लगाते हैं।','Present perfect':'have या has के बाद क्रिया का तीसरा रूप लगाएँ।','be':'I के साथ am आता है।','can’t':'can’t के बाद क्रिया का मूल रूप आता है।','Object pronouns':'यहाँ सर्वनाम कर्म है, इसलिए he की जगह him लगाएँ।','Comparatives':'दो चीज़ों की तुलना में छोटे विशेषण के साथ प्रायः -er लगाएँ।','Past simple':'hold का भूतकाल held है।','-ing':'यहाँ -ing वाला वाक्यांश कर्ता है।'}
+   for(const row of notes){const tip=tips[row[0].split(' · ').pop()];if(tip)row[3]=tip+' · '+row[5]}
+  }
   quiz.push(...notes)
  }
  words.forEach(([a,b],i)=>{
@@ -389,5 +404,11 @@ function hintTranslation(s){
  const id=state.base+':'+state.target;if(!dictionary.has(id))dictionary.set(id,new Map(allItems().map(i=>[t(i).toLowerCase(),native(i)])));
  return words.find(w=>w[0].toLowerCase()===s.toLowerCase())?.[1]||dictionary.get(id).get(s.toLowerCase())||''
 }
-return {explain,checkRule,example(){speak(notes[noteIndex][5])},pause,deck,word,remember,turn,previous(){sequence=Math.max(0,sequence-1);card()},againWords(){flash=[...book.reviewWords];sequence=0;card()},shelf,exitShelf(){fromShelf=false;home()},level(i){levelFilter=LEVELS[i][0];shelf()},pick(i,n){course=availableCourse()[i];prepare(n);intro()},prepare,open(n){fromShelf=false;prepare(n);intro()},intro,start,retry,answer,next,leave(){if(fromShelf)return shelf(section);showPath(course.id,returnPage)},play(i){stop();speak(i<0?(clip||passage):words[i][0],state.target,i===-2)},stop,line(i){speak(split()[i])},token(el){speak(el.textContent);const hint=app.querySelector('#hint24');hint.innerHTML='<b>'+esc(el.textContent)+'</b>'+ipa(el.textContent)+esc(hintTranslation(el.textContent));hint.style.display='block';clearTimeout(hint._timer);hint._timer=setTimeout(()=>hint.style.display='none',3500)},listenQ(){speak(questions[position][4])},inspect(){return {notes,clip,questions,words,passage,book}}}
+return {refresh225(){
+ if(page==='study'||app.querySelector('.deck219')||app.querySelector('.flip-card')){
+  const el=app.querySelector('.phrase,.flip-card strong')
+  if(el&&!el.parentElement.querySelector('.ipa24'))el.insertAdjacentHTML('afterend',ipa(el.textContent))
+ }
+ app.querySelectorAll('#wordList strong').forEach(el=>{if(!el.parentElement.querySelector('.ipa24'))el.insertAdjacentHTML('afterend',ipa(el.textContent))})
+},explain,checkRule,example(){speak(notes[noteIndex][5])},pause,deck,word,remember,turn,previous(){sequence=Math.max(0,sequence-1);card()},againWords(){flash=[...book.reviewWords];sequence=0;card()},shelf,exitShelf(){fromShelf=false;home()},level(i){levelFilter=LEVELS[i][0];shelf()},pick(i,n){course=availableCourse()[i];prepare(n);intro()},prepare,open(n){fromShelf=false;prepare(n);intro()},intro,start,retry,answer,next,leave(){if(fromShelf)return shelf(section);showPath(course.id,returnPage)},play(i){stop();speak(i<0?(clip||passage):words[i][0],state.target,i===-2)},stop,line(i){speak(split()[i])},token(el){speak(el.textContent);const hint=app.querySelector('#hint24');hint.innerHTML='<b>'+esc(el.textContent)+'</b>'+ipa(el.textContent)+esc(hintTranslation(el.textContent));hint.style.display='block';clearTimeout(hint._timer);hint._timer=setTimeout(()=>hint.style.display='none',3500)},listenQ(){speak(questions[position][4])},inspect(){return {notes,clip,questions,words,passage,book}}}
 })();

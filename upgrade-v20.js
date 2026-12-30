@@ -159,9 +159,4 @@ I'll take this one.|Prendo questo.|Я возьму это.|Me llevo este.|Je pre
 };
 const COL20=['en','it','ru','es','fr','de','pt','zh','ar','hi','ja'];
 const phraseGroups20=Object.fromEntries(Object.entries(EXTRA20).map(([id,rows])=>[id,rows.split('\n').map((line,j)=>{const a=line.split('|');if(a.length!==11)throw Error('V20 invalid locale row '+id+j);return {id:id+'-context20-'+j,icon:'',text:Object.fromEntries(COL20.map((l,k)=>[l,a[k]]))}})]));
-const oldCourse20=availableCourse,courseCache20=new WeakMap();
-availableCourse=function(){
- const old=oldCourse20();if(courseCache20.has(old))return courseCache20.get(old);
- const newer=old.map(c=>{const added=(phraseGroups20[c.id]||[]).filter(i=>!c.items.some(x=>norm(x.text.en)===norm(i.text.en)));if(!added.length)return c;return {...c,items:[...c.items,...added],added15:[...(c.added15||[]),...batches15(added,'v20-context',phraseNames15,'content',10)]}});
- courseCache20.set(old,newer);return newer
-};
+Object.assign(contexts225,phraseGroups20);decks15.clear();v14Indexes.clear();

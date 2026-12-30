@@ -35,7 +35,7 @@ async function audio(keys,fallback){
  try{
   context??=new (window.AudioContext||window.webkitAudioContext)()
   if(context.state!=='running')await context.resume()
-  const decoded=await Promise.all(keys.map(buffer))
+  if(!window.voice223?.[keys[0]])await loadAssets225('letter');const decoded=await Promise.all(keys.map(buffer))
   if(ticket!==serial)return
   let at=context.currentTime+.025
   decoded.forEach((value,i)=>{
@@ -196,3 +196,8 @@ showBasicQuestion=function(){
  render('<div class="lesson-shell stack"><button class="ghost" onclick="showBasics(basicMode,basicPage)">← '+l('back')+'</button>'+bar(basicIndex,rounds.length)+'<h2>'+task+'</h2><button class="primary" onclick="hear223()">🔊 '+l('listen')+'</button>'+choices+'<p id="basicfeedback" aria-live="polite"></p><button id="basicnext" class="primary hidden" onclick="nextBasic()">'+l('next')+'</button></div>','basicquiz')
 }
 })()
+;
+window.ready225=true
+if(!RAW18?.base&&!state.configured&&initial225==='ja')state.base='ja'
+if(page==='welcome')showWelcome()
+else enhance225()

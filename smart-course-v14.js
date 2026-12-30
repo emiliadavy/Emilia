@@ -486,7 +486,8 @@ choices=function(items,i,code){
   const same=owner&&xOwner?.id===owner.id,linked=owner&&xOwner&&family14(owner.id)===family14(xOwner.id);
   const similarity=similarity14(en,x.text.en||''),size=Math.abs(len-words14(x.text.en||'').length);
   // Reject identical English wording and very close long paraphrases.
-  if(meaning14(en)===meaning14(x.text.en)||similarity>.92)continue;
+  if(meaning14(en)===meaning14(x.text.en)||similarity>.92||
+ conflict225(en,x.text.en,'en')||conflict225(answer,txt,code))continue;
   if(!same&&!linked&&!given.has(x.id)&&similarity===0&&size>Math.max(1,Math.ceil(len*.4)))continue;
   const rank=(same?100:linked?75:given.has(x.id)?50:0)+(xForm===form?25:0)+similarity*25-Math.min(size,10)*3+Math.random();
   const key=norm(txt),old=candidates.get(key);
