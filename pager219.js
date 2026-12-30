@@ -6,7 +6,10 @@
  let stops=[],page=0,task
  function show(){
   page=Math.max(0,Math.min(page,stops.length-1))
-  app.scrollTop=stops[page]||0
+  const start=stops[page]||0
+  const next=stops[page+1]
+  app.style.setProperty('--trim227',Math.max(52,next?app.clientHeight-next+start:52)+'px')
+  app.scrollTop=start
   controls.firstChild.disabled=!page
   controls.lastChild.disabled=page===stops.length-1
   controls.children[1].textContent=(page+1)+' / '+stops.length
@@ -30,19 +33,35 @@
   controls.style.width=rect.width+'px'
   app.classList.add('paged219')
   controls.hidden=false
-  const limit=app.scrollHeight-app.clientHeight
+  // Measure whole cards and control groups. Nested labels and audio
+  // buttons must never create a page break inside a dictionary entry.
   const height=app.clientHeight-56
-  const positions=[...app.querySelectorAll('button,input,select,.card,p,h2,h3,.row')].map(el=>{
+  app.style.setProperty('--tail227',app.clientHeight+'px')
+  const rows=[]
+  function collect(el){
    const r=el.getBoundingClientRect()
-   return r.height?Math.floor(r.top-rect.top+app.scrollTop)-4:0
-  }).sort((a,b)=>a-b)
-  stops=[0]
-  let start=0
-  while(start<limit){
-   const end=start+height
-   start=Math.min(limit,positions.filter(x=>x>start+height*.62&&x<=end).pop()||end-30)
-   stops.push(start)
+   if(!r.height||getComputedStyle(el).position==='fixed')return
+   if((r.height<=height-6&&!el.matches('#wordList,.course-list,.path-rows,.stage-grid'))||!el.children.length){
+    const y=r.top-rect.top+app.scrollTop
+    rows.push([Math.floor(y)-2,Math.ceil(y+r.height)+2])
+   }else for(const child of el.children)collect(child)
   }
+  for(const child of app.children)collect(child)
+  rows.sort((a,b)=>a[0]-b[0])
+  stops=[0]
+  let start=0, bottom=0
+  for(const [top,end] of rows){
+   if(end>start+height && top>start+3 && top>=bottom-4){
+    start=top
+    stops.push(start)
+   }
+   bottom=Math.max(bottom,end)
+   while(end>start+height){
+    start+=height-22
+    stops.push(start)
+   }
+  }
+  if(stops.length===1){controls.hidden=true;app.classList.remove('paged219')}
   show()
  }
  function schedule(){cancelAnimationFrame(task);task=requestAnimationFrame(measure)}

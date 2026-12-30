@@ -136,3 +136,10 @@ html body #app[data-fit226]:has(#qnext:not(.hidden)) .lesson-shell:has([data-cho
 html body #app .lesson-shell:has(#qnext:not(.hidden)):has([data-choice].good) #feedback .feedback>strong+p{display:none!important}
 html body #app .lesson-shell:has(#qnext) .card .art:has(+.phrase) .card-photo{width:50px!important;height:50px!important;object-fit:contain}
 html body #app[data-fit226] .lesson-shell .art .card-photo{max-height:58px!important;object-fit:contain}
+
+html body #app.paged219 > *{animation:none!important}
+html body #app.paged219{overflow-anchor:none;clip-path:inset(0 0 var(--trim227,52px))}
+html body #app.paged219::after{min-height:var(--tail227,56px)}
+html body #app #wordList>.card{min-width:0;height:auto;max-height:none}
+html body #app #wordList>.card>.row,html body #app #wordList>.card>.row>div:last-child{min-width:0;overflow-wrap:anywhere}
+html body #app #wordList :is(.iconbutton,.tile-art){flex-shrink:0}
