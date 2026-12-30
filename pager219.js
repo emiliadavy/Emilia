@@ -16,6 +16,13 @@
  function measure(){
   app.classList.remove('paged219')
   controls.hidden=true
+  app.removeAttribute('data-fit226')
+  if(!app.querySelector('.welcome-screen') && app.clientHeight>=220){
+   for(const stage of ['1','2']){
+    if(app.scrollHeight<=app.clientHeight+1)break
+    app.dataset.fit226=stage
+   }
+  }
   if(app.scrollHeight<=app.clientHeight+1||app.clientHeight<220){page=0;app.scrollTop=0;return}
   const rect=app.getBoundingClientRect()
   controls.style.top=rect.bottom-51+'px'
@@ -44,6 +51,8 @@
   schedule()
  }).observe(app,{childList:true,subtree:true})
  new ResizeObserver(schedule).observe(app)
+ app.addEventListener('toggle',schedule,true)
+ window.addEventListener('resize',schedule)
  app.addEventListener('load',schedule,true)
  document.fonts.ready.then(schedule)
 })()

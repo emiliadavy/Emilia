@@ -105,3 +105,34 @@ body #app .s24 .player221 button{flex:1;min-width:42px;min-height:44px;padding:5
 body #app .s24 .player221 button:first-child{flex:3;white-space:nowrap;font-size:16px!important}
 .example221{background:#36355c;border-radius:12px;padding:10px;font-size:20px;line-height:1.35}
 #ruleReply{color:#c6f979}
+
+/* Keep the prompt and the result together. */
+html body #app .lesson-shell:has(#qnext) .card:has(.art + .phrase){
+ display:grid!important;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:6px 10px!important
+}
+html body #app .lesson-shell:has(#qnext) .card:has(.art + .phrase)>:not(.art,.phrase){grid-column:1/-1}
+html body #app .lesson-shell:has(#qnext) .card:has(.art + .phrase) .art{
+ width:52px!important;height:52px!important;min-height:0!important;font-size:34px!important;border-radius:14px;padding:0!important
+}
+html body #app .lesson-shell:has(#qnext:not(.hidden))>.pulse-coach{display:none!important}
+html body #app #feedback .feedback{padding:8px 10px}
+html body #app #feedback .feedback p{margin:4px 0}
+html body #app #feedback summary{padding:6px 0}
+html body #app.paged219 #qnext:not(.hidden){position:static!important}
+html body #flip219:not([hidden]){background:#171c31;color:white;border-top:1px solid #444965}
+html body #flip219 button{color:white;background:#303651}
+html body #app[data-fit226] :is(.stack,.s24,.row,.lesson-shell,.basic-grid,.stage-grid,.scope-row){gap:4px!important}
+html body #app[data-fit226] :is(.card,.feedback,.lesson-shell .card){padding:6px 8px!important}
+html body #app[data-fit226] :is(h2,h3,p,.phrase,.progress,.row){margin-block:0!important}
+html body #app[data-fit226] :is(.primary,.secondary,.ghost,.choice,.pulse-coach,.s24 button){min-height:44px!important;padding-block:5px!important}
+html body #app[data-fit226] .pulse-coach small{display:none!important}
+html body #app[data-fit226] .art{min-height:0!important;height:60px!important;font-size:42px!important}
+html body #app[data-fit226="2"] :is(.phrase,.readtext,.prompt24){font-size:21px!important;line-height:1.19!important;overflow-wrap:anywhere}
+html body #app[data-fit226="2"] :is(.choice,.s24 button,p,.translation,.feedback,.ipa24){font-size:17px!important;line-height:1.18!important}
+html body #app[data-fit226="2"] h2{font-size:19px!important}
+html body #app[data-fit226="2"] .lesson-shell:has(#qnext) .card:has(.art + .phrase){grid-template-columns:minmax(0,1fr)}
+html body #app[data-fit226="2"] .lesson-shell:has(#qnext) .card:has(.art + .phrase) .art{display:none!important}
+html body #app[data-fit226]:has(#qnext:not(.hidden)) .lesson-shell:has([data-choice].good) [data-choice]:disabled:not(.good,.bad){display:none!important}
+html body #app .lesson-shell:has(#qnext:not(.hidden)):has([data-choice].good) #feedback .feedback>strong+p{display:none!important}
+html body #app .lesson-shell:has(#qnext) .card .art:has(+.phrase) .card-photo{width:50px!important;height:50px!important;object-fit:contain}
+html body #app[data-fit226] .lesson-shell .art .card-photo{max-height:58px!important;object-fit:contain}
