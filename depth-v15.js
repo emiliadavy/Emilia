@@ -663,6 +663,8 @@ function card225(i){
  }
  return {...i,text}
 }
+Object.assign(femaleHi225,female245)
+for(const [code,rows] of Object.entries(sounds245))Object.assign(sounds24[code]||={},rows)
 const variants230=new WeakMap()
 function course225(){
  const cacheKey=[state.base,state.target,state.speaker225].join(':')
@@ -685,6 +687,7 @@ function course225(){
   }
   for(const i of contexts225[id]||[])add(i)
   for(const [j,text] of (supplement225[id]||[]).entries())add({id:id+'-extra225-'+j,text,icon:raw.icon})
+  for(const i of shared245[id]||[])add(i)
   for(const field of [state.base,state.target]){
    const groups=new Map()
    for(const i of items){
