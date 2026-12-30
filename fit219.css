@@ -233,3 +233,19 @@ html body #app .clue241 p{margin:0;line-height:1.26}
 html body #app .clue241 summary{min-height:44px;align-content:center}
 html body #app[data-fit226] .grammar221 .card{padding:7px!important;gap:4px!important}
 html body #app[data-fit226] .grammar221 .card p{margin:0!important;line-height:1.2!important}
+
+#app .bottom246{display:flex;gap:6px;min-width:0}
+#app .bottom246 button{flex:1}
+html body #app .placement236 :is(.bottom246,.top246) button,html body #app .leveltest246{font-size:16px!important;white-space:normal!important;min-height:44px!important;height:auto!important;line-height:1.15!important;padding:5px 7px!important;overflow-wrap:anywhere}
+#app .top246 b{font-size:16px;flex-shrink:0;text-align:center}
+#app .top246{gap:4px;flex-wrap:nowrap}
+#app .dash-heading>div:first-child{min-width:0}
+#app .placement236 .choice{overflow-wrap:anywhere}
+@media(max-width:600px){
+ html body #app .de-foundations{gap:4px!important}
+ html body #app .de-foundations>label{display:flex;align-items:center;gap:6px}
+ html body #app .de-foundations select{min-width:0;flex:1}
+ html body #app .de-foundations .basic-grid:has(.basic-tile small){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ html body #app .de-foundations .basic-tile :is(small,span){font-size:16px!important;line-height:1.13!important}
+ html body #app .de-foundations>div.stack:has(>h1){display:none!important}
+}

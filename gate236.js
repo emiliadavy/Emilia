@@ -3,6 +3,8 @@ window.Course236=(()=>{
  const say=i=>copy[state.base][i],levels=LEVELS.map(z=>z[0]),rank=z=>levels.indexOf(z)
  const button=(fn,txt,cls='ghost')=>'<button class="'+cls+'" onclick="Course236.'+fn+'">'+txt+'</button>'
  const score=c=>state.pathScores?.[state.target+':'+c.id+'~master']||0
+ const retakeLabels={"ru": ["Начать заново", "Пройти ещё раз", "Сбросить ответы этой попытки и начать тест заново?", "Предыдущий вопрос", "Тест уровня"], "it": ["Ricomincia", "Ripeti il test", "Vuoi cancellare le risposte di questo tentativo e ricominciare il test?", "Domanda precedente", "Test di livello"], "en": ["Restart", "Retake test", "Clear this attempt’s answers and restart the test?", "Previous question", "Level test"], "de": ["Neu starten", "Test wiederholen", "Antworten dieses Versuchs löschen und den Test neu starten?", "Vorige Frage", "Einstufungstest"], "fr": ["Recommencer", "Refaire le test", "Effacer les réponses de cet essai et recommencer le test ?", "Question précédente", "Test de niveau"], "es": ["Reiniciar", "Repetir el test", "¿Borrar las respuestas de este intento y volver a empezar?", "Pregunta anterior", "Test de nivel"], "pt": ["Recomeçar", "Refazer o teste", "Apagar as respostas desta tentativa e recomeçar o teste?", "Pergunta anterior", "Teste de nível"], "hi": ["फिर शुरू करें", "दोबारा टेस्ट दें", "इस बार के जवाब मिटाकर टेस्ट फिर से शुरू करें?", "पिछला सवाल", "स्तर जाँचें"], "ar": ["ابدأ من جديد", "أعد الاختبار", "هل تريد حذف إجابات هذه المحاولة وبدء الاختبار من جديد؟", "السؤال السابق", "اختبار المستوى"], "zh": ["重新开始", "重新测试", "清除本次答案并重新开始测试吗？", "上一题", "水平测试"], "ja": ["最初から", "もう一度受ける", "今回の回答を消して最初からやり直しますか？", "前の問題", "レベルテスト"]}
+ const label=n=>retakeLabels[state.base][n]
  let cached,session=null
  function plan(){
   const lib=availableCourse(),id=state.target
@@ -76,18 +78,32 @@ window.Course236=(()=>{
  function beginTest(){
   const langId=$('target236')?.value
   if(!session||!bank[langId])return
-  Object.assign(session,{target:langId,index:0,band:0,counts:[],wins:[],passed:-1,finished:false})
+  reset(langId)
+ }
+ function restart(){
+  if(!session||page!=='placement')return
+  if(session.history.length&&!session.finished&&!confirm(label(2)))return
+  reset(session.target)
+ }
+ function previous(){
+  if(!session||page!=='placement'||!session.history.length)return
+  Object.assign(session,session.history.pop(),{finished:false})
+  ask(true)
+ }
+ function reset(langId){
+  Object.assign(session,{target:langId,history:[],index:0,band:0,counts:[],wins:[],passed:-1,finished:false})
   ask()
  }
- function ask(){
+ function ask(restore=false){
   const s=session,idx=s.band*4+s.index,row=bank[s.target][idx],code=lang(s.target)[3]
-  s.order=shuffle([0,1,2,3])
-  const content='<div class="between">'+button('exit()','← '+l('back'))+'<b>'+lang(s.target)[2]+' '+levels[s.band]+' · '+(s.index+1)+'/4</b></div>'+bar(s.index,4)+'<div dir="auto" lang="'+code+'" class="card prompt236">'+esc(row[0])+'</div>'+s.order.map((v,k)=>'<button class="choice" dir="auto" lang="'+code+'" onclick="Course236.answer('+idx+','+k+')">'+esc(row[1+v])+'</button>').join('')+button('answer('+idx+',-1)',say(3))
+  if(!restore)s.order=shuffle([0,1,2,3])
+  const content='<div class="between top246">'+button('exit()','← '+l('back'))+'<b>'+lang(s.target)[2]+' '+levels[s.band]+' · '+(s.index+1)+'/4</b>'+button('restart()','↻ '+label(0))+'</div>'+bar(s.index,4)+'<div dir="auto" lang="'+code+'" class="card prompt236">'+esc(row[0])+'</div>'+s.order.map((v,k)=>'<button class="choice" dir="auto" lang="'+code+'" onclick="Course236.answer('+idx+','+k+')">'+esc(row[1+v])+'</button>').join('')+'<div class="bottom246">'+(s.history.length?button('previous()','← '+label(3)):'')+button('answer('+idx+',-1)',say(3))+'</div>'
   render('<section class="lesson-shell stack placement236">'+content+'</section>','placement')
  }
  function answer(id,k){
   const s=session
   if(!s||s.finished||page!=='placement'||id!==s.band*4+s.index)return
+  s.history.push({band:s.band,index:s.index,passed:s.passed,wins:s.wins.slice(),counts:s.counts.slice(),order:s.order.slice()})
   const b=s.band
   s.counts[b]=++s.index
   s.wins[b]=(s.wins[b]||0)+Number(s.order[k]===0)
@@ -103,7 +119,7 @@ window.Course236=(()=>{
   const s=session;s.finished=true
   const level=levels[Math.max(0,s.passed)]
   const lines=s.counts.map((n,i)=>'<div class="between"><strong>'+levels[i]+'</strong><span>'+s.wins[i]+' / '+n+(s.wins[i]===3?' ✓':'')+'</span></div>').join('')
-  render('<section class="lesson-shell stack placement236"><div class="card stack"><h2>'+say(4)+'</h2><strong class="prompt236">'+lang(s.target)[2]+' '+esc(displayLang(s.target))+' · '+level+'</strong>'+(s.passed<0?'<p>'+say(14)+'</p>':'')+'<b>'+say(10)+'</b>'+lines+'<p>'+say(11)+'</p></div>'+button('accept()',say(5)+' '+level+' →','primary')+button('exit()',say(12))+'</section>','placement')
+  render('<section class="lesson-shell stack placement236"><div class="card stack"><h2>'+say(4)+'</h2><strong class="prompt236">'+lang(s.target)[2]+' '+esc(displayLang(s.target))+' · '+level+'</strong>'+(s.passed<0?'<p>'+say(14)+'</p>':'')+'<b>'+say(10)+'</b>'+lines+'<p>'+say(11)+'</p></div>'+button('accept()',say(5)+' '+level+' →','primary')+button('restart()','↻ '+label(1),'secondary')+'<div class="bottom246">'+button('previous()','← '+label(3))+button('exit()',say(12))+'</div></section>','placement')
  }
  function accept(){
   if(!session?.finished)return
@@ -119,6 +135,8 @@ window.Course236=(()=>{
   const welcome=app.querySelector('.welcome-actions')
   if(welcome&&!welcome.querySelector('.test236'))welcome.insertAdjacentHTML('beforeend',button('intro()','🎯 '+esc(say(0)),'ghost test236'))
   if(page==='placement')return
+  const heading=app.querySelector('.dash-heading h1')
+  if(heading)heading.outerHTML=button('intro()','🎯 '+label(4),'ghost leveltest246')
   for(const b of app.querySelectorAll('button[onclick]')){
    const act=b.getAttribute('onclick')
    const z=act.match(/^(?:filterLevel|setLevel)\('([^']+)'\)/),r=act.match(/^Studio24\.(?:rank234|level)\((\d)\)/)
@@ -169,7 +187,7 @@ window.Course236=(()=>{
   if(pass&&c)root.insertAdjacentHTML('afterbegin',button('jump()',say(8)+' · '+c.level+' '+esc(local(c.title))+' →','primary'))
   else if(!pass)root.insertAdjacentHTML('afterbegin',button("verify('"+id+"')",say(7)+' · '+Math.round(n/total*100)+'% / 80% ↻','secondary'))
  }
- return {intro,exit,beginTest,answer,accept,jump,lock,topic,allowed,decorate,tidy,verify}
+ return {restart,previous,intro,exit,beginTest,answer,accept,jump,lock,topic,allowed,decorate,tidy,verify}
 })()
 Course236.tidy()
 if(page==='welcome')showWelcome()

@@ -807,8 +807,10 @@ const DE_SOUNDS_SECTIONS=[
  'Ma-ma|/maːma/|Mama','Na-se|/naːzə/|Nase','Ta-fel|/taːfəl/|Tafel','Le-ben|/leːbən/|Leben','Ü-bung|/yːbʊŋ/|Übung','Schmet-ter-ling|/ʃmɛtɐlɪŋ/|Schmetterling']]
 ];
 const oldBasicRows13=basicRows,oldShowBasics13=showBasics,oldStartBasic13=startBasicQuiz,oldAnswerBasic13=answerBasic;
-const deFoundation=()=>state.target==='de'&&['ru','en'].includes(state.base);
-const deLabel=(ru,en)=>state.base==='ru'?ru:en;
+const deFoundation=()=>state.target==='de';
+const deExtra246={"it": ["Alfabeto", "Cardinali", "Ordinali", "Suoni", "Basi del tedesco", "Sezione", "Scegli sezione", "imparati", "Esercitati", "Che cosa senti?", "Perfetto!", "Sezione completata", "Torna alla sezione", "Sezione successiva", "Riprova"], "es": ["Alfabeto", "Cardinales", "Ordinales", "Sonidos", "Alemán básico", "Sección", "Elegir sección", "aprendidos", "Practicar", "¿Qué oyes?", "¡Perfecto!", "Sección completada", "Volver a la sección", "Siguiente sección", "Reintentar"], "fr": ["Alphabet", "Cardinaux", "Ordinaux", "Sons", "Bases de l’allemand", "Section", "Choisir une section", "acquis", "S’entraîner", "Qu’entends-tu ?", "Parfait !", "Section terminée", "Retour à la section", "Section suivante", "Réessayer"], "pt": ["Alfabeto", "Cardinais", "Ordinais", "Sons", "Alemão básico", "Seção", "Escolher seção", "aprendidos", "Praticar", "O que você ouve?", "Perfeito!", "Seção concluída", "Voltar à seção", "Próxima seção", "Tentar novamente"], "hi": ["वर्णमाला", "संख्याएँ", "क्रमवाचक", "ध्वनियाँ", "जर्मन की बुनियाद", "भाग", "भाग चुनें", "सीखे", "अभ्यास करें", "क्या सुनाई दिया?", "बहुत बढ़िया!", "भाग पूरा हुआ", "भाग पर लौटें", "अगला भाग", "फिर कोशिश करें"], "ar": ["الأبجدية", "الأعداد", "الترتيب", "الأصوات", "أساسيات الألمانية", "القسم", "اختر القسم", "تم إتقانها", "تدرب", "ماذا تسمع؟", "ممتاز!", "اكتمل القسم", "العودة إلى القسم", "القسم التالي", "حاول مجددًا"], "zh": ["字母表", "基数词", "序数词", "发音", "德语基础", "单元", "选择单元", "已掌握", "练习本单元", "你听到了什么？", "太棒了！", "单元已完成", "返回单元", "下一单元", "重试"], "ja": ["アルファベット", "基数", "序数", "発音", "ドイツ語の基礎", "セクション", "セクションを選択", "習得済み", "練習する", "何が聞こえましたか？", "完璧！", "セクション完了", "戻る", "次のセクション", "もう一度"]}
+const deNames246=["Alphabet", "Cardinals", "Ordinals", "Sounds / reading", "German foundations", "Section", "Select section", "mastered", "Practice this section", "What do you hear?", "Perfect!", "Section complete", "Back to section", "Next section", "Try again"]
+const deLabel=(ru,en)=>state.base==='ru'?ru:state.base==='en'?en:deExtra246[state.base]?.[deNames246.indexOf(en)]??(basicMode==='numbers'?'21 → einundzwanzig':basicMode==='ordinals'?'1. → der erste · 2. → der zweite':'🔊 · /IPA/');
 const deNumberDisplay=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
 basicRows=function(){
  if(!deFoundation())return oldBasicRows13();
@@ -817,7 +819,7 @@ basicRows=function(){
  return DE_NUMBERS.map(n=>[deNumberDisplay(n),deCardinal(n),deCardinal(n)]);
 };
 function deFoundationPageLabel(mode,p,rows){
- if(mode==='sounds')return (DE_SOUNDS_SECTIONS[p]||DE_SOUNDS_SECTIONS[0])[state.base==='ru'?0:1];
+ if(mode==='sounds'&&deExtra246[state.base])return rows.slice(p*6,p*6+6).map(x=>x[0]).join(' · ');if(mode==='sounds')return (DE_SOUNDS_SECTIONS[p]||DE_SOUNDS_SECTIONS[0])[state.base==='ru'?0:1];
  return rows[p*6][0]+' – '+rows[Math.min(rows.length-1,p*6+5)][0];
 }
 showBasics=function(mode=basicMode,p=0){

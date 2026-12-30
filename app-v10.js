@@ -296,7 +296,7 @@ function canonical225(value,code,loose=false){
 function equivalents230(item,code,answer){
  const forms=code==='hi'?femaleHi225:feminine225[code]
  const values=new Set([answer,...(variants230.get(item)?.[code]||[])])
- if(item?.text?.en&&code===state.target&&state.base==='en'){
+ if(item?.text?.en&&code===state.target){
   for(const x of address238(key225(item.text.en),code)||[])values.add(x)
  }
  if(forms)for(const [a,b] of Object.entries(forms))if(values.has(a)||values.has(b)){values.add(a);values.add(b)}
