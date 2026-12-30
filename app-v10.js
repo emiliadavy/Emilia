@@ -153,6 +153,23 @@ function helper225(item){
  return lines.map(([title,msg])=>'<details class="note"><summary>'+esc(title)+'</summary><p dir="auto">'+esc(msg)+'</p></details>').join('')
 }
 let recognition225
+function speechFeedback235(el,item,heard,ok){
+ const labels={
+ en:['Heard','Add to review','Saved for review'],ru:['Распознано','На повторение','Добавлено на повторение'],it:['Riconosciuto','Da ripassare','Salvato per il ripasso'],fr:['Reconnu','À réviser','Ajouté aux révisions'],es:['Reconocido','Añadir al repaso','Guardado para repasar'],de:['Erkannt','Zur Wiederholung','Zum Wiederholen gespeichert'],pt:['Reconhecido','Adicionar à revisão','Salvo para revisão'],hi:['पहचाने गए शब्द','दोहराने के लिए जोड़ें','दोहराने के लिए जोड़ा गया'],ar:['النص المسموع','أضف للمراجعة','تمت الإضافة للمراجعة'],zh:['识别结果','加入复习','已加入复习'],ja:['認識結果','復習に追加','復習に追加しました']
+ }[state.base]
+ const line=document.createElement('span'),button=document.createElement('button')
+ line.lang=lang(state.target)[3];line.dir='auto';line.textContent=heard
+ el.replaceChildren((ok?'✓ ':'↻ ')+labels[0]+' · ',line)
+ button.className='ghost full';button.textContent=labels[1]
+ button.onclick=()=>{
+  const k=key(item)
+  state.memory??={}
+  state.memory[k]={step:state.memory[k]?.step??-1,due:Date.now()}
+  save();button.disabled=true;button.textContent='✓ '+labels[2]
+ }
+ el.append(button)
+}
+
 function recognise225(){
  const Engine=window.SpeechRecognition||window.webkitSpeechRecognition
  if(!Engine||!confirm(ui225('consent')))return
@@ -162,11 +179,11 @@ function recognise225(){
  rec.onresult=e=>{
   const results=Array.from(e.results[0],r=>r.transcript)
   const match=results.find(v=>answer225({kind:'dictation',item:i,answer:t(i)},v,-1))
-  el.textContent=(match?'✓ ':'↻ ')+(match||results[0])+' · '+t(i)
+  if(recognition225===rec&&el.isConnected)speechFeedback235(el,i,match||results[0],!!match)
  }
- rec.onerror=()=>el.textContent=ui225('retry')
+ rec.onerror=()=>{if(recognition225===rec&&el.isConnected)el.textContent=ui225('retry')}
  rec.onend=()=>{if(recognition225===rec)recognition225=null}
- try{rec.start();el.textContent='🎙 …'}catch{el.textContent=ui225('retry')}
+ try{el.textContent='🎙 …';rec.start()}catch{el.textContent=ui225('retry')}
 }
 function enhance225(){
  const pairButton=app.querySelector('[onclick="startMatch()"]')

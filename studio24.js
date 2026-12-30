@@ -164,6 +164,7 @@ function makeNotes(text){
  return rows.sort((a,b)=>rank(a)-rank(b)).slice(0,2)
 }
 function explain(i=0){
+ keep235('rule',i)
  noteIndex=i
  const [title,q,opts,why,,example]=notes[i]
  const rule=why.split(' · ')[0]
@@ -449,6 +450,7 @@ function paginate(){
  turn()
 }
 function intro(listen=false){
+ keep235(listen?'audio':'read')
  mode=listen;readingPage=book.read||0;
  const tools=player('<button class="ghost" aria-label="'+(listen?L(1):L(2))+'" onclick="Studio24.intro('+!listen+')">'+(listen?'📖':'🎧')+'</button>')
  frame('<div class="reader219">'+tabs()+tools+(listen?art():'<article id="page219" class="story25" dir="auto"></article><div id="hint24" aria-live="polite"></div><div id="paging219"></div>')+(book.miss.length?btn('retry()',L(8),'ghost'):'')+'</div>');
@@ -461,7 +463,7 @@ function deck(){
  sequence=0;card()
 }
 function card(){
- currentWord=flash[sequence];
+ currentWord=flash[sequence];keep235('word',currentWord)
  const [a,b,icon]=words[currentWord],src=course.items.find(i=>t(i)===a);
  const illustration=src?cardIllustration(src):icon;
  const base=episode>=0&&state.base!=='ru'?'en':state.base;
@@ -483,6 +485,7 @@ function remember(ok){
 function start(){if(book.finished){book.finished=false;book.index=0;book.miss=[]}review=false;position=book.index;save();ask()}
 function retry(){review=true;position=book.miss[0];ask()}
 function ask(){
+ keep235(review?'review':'quiz')
  locked=false;const [title,q,opts,why,audio]=questions[position];
  frame('<div class="card stack"><div class="between"><strong>'+title+'</strong><span>'+(review?'↻ '+book.miss.length:'')+'</span></div>'+bar(position,questions.length)+player()+'<div class="prompt24" dir="auto">'+esc(q)+(q&&audio?ipa(q):'')+'</div><div id="options24">'+shuffle(opts.map((_,i)=>i)).map(i=>btn('answer('+i+',this)',esc(opts[i]),'ghost')).join('')+'</div><div id="reply24" aria-live="polite"></div>'+btn('intro('+mode+')','← '+L(7),'ghost')+'</div>')
  clip=audio||questions[position][5]||why;
@@ -494,6 +497,7 @@ function answer(i,el){
  if(ok){book.miss=book.miss.filter(x=>x!==position);if(!book.paid.includes(position)){book.paid.push(position);xp(2)}}
  else if(!book.miss.includes(position))book.miss.push(position);
  if(!review){book.index=position+1;book.finished=book.index===questions.length}
+ if(book.finished&&state.last235){if(book.miss.length)keep235('review');else delete state.last235[key235()]}
  save();
  frame('<div class="card stack"><div id="reply24"></div></div>');let r=app.querySelector('#reply24');r.innerHTML='<strong>'+(ok?'✓ '+l('correct'):'↻ '+esc(opts[0]))+'</strong>'+ipa(audio||opts[0])+'<p dir="auto">'+esc(why)+'</p>'+btn('next()',l('next')+' →','primary')
 }
@@ -510,12 +514,81 @@ function portal(){return '<div class="entrance24">'+btn('shelf(0)','🎧 '+L(0)+
 if(app.querySelector(".dashboard-v9 .course-list"))app.querySelector(".course-list").insertAdjacentHTML("beforebegin",portal());
 home=function(){priorHome();app.querySelector('.dashboard-v9 .course-list')?.insertAdjacentHTML('beforebegin',portal())};
 showProgress=function(){priorProgress();app.querySelector('.grid')?.insertAdjacentHTML('beforebegin',portal())};
+const key235=()=>state.base+':'+state.target
+const last235=()=>state.last235?.[key235()]
+function keep235(where,n=0){
+ if(!course||!book)return
+ const name=episode>=0?cases24[episode][0]:local(course.title)
+ state.last235??={}
+ state.last235[key235()]={id:course.id,episode,story:course.story,rank:course.rank,level:course.level,name,where,n}
+ save()
+}
+function restore235(){
+ const d=last235()
+ if(!d)return
+ fromShelf=true;levelFilter=d.level;section=0
+ if(d.rank!=null)file234(d.rank,d.story)
+ else{
+  course=availableCourse().find(c=>c.id===d.id)
+  if(!course)return shelf()
+  prepare(d.episode)
+ }
+ if(d.where==='quiz'&&!book.finished&&book.index<questions.length)return start()
+ if(d.where==='review'&&book.miss.length)return retry()
+ if(d.where==='rule')return explain(Math.min(d.n,notes.length-1))
+ if(d.where==='word'){
+  flash=words.map((_,i)=>i);sequence=Math.min(d.n,words.length-1);return card()
+ }
+ intro(d.where==='audio')
+}
+function search235(){
+ const title=ui225('search')+' · '+L(0),d=document.createElement('dialog')
+ d.dir=document.documentElement.dir;d.className='profile220 finder235';d.setAttribute('aria-label',title)
+ d.innerHTML='<button class="ghost">← '+esc(l('back'))+'</button><input type="search" class="search"><div class="stack"></div><div class="between"><button class="ghost">‹</button><span aria-live="polite"></span><button class="ghost">›</button></div>'
+ const input=d.querySelector('input'),out=d.querySelector('.stack'),nav=d.lastElementChild
+ input.placeholder=title;input.setAttribute('aria-label',title)
+ d.firstChild.onclick=()=>d.close();d.onclose=()=>d.remove()
+ const a=availableCourse().map(c=>({id:c.id,name:local(c.title),level:c.level,icon:c.icon,keys:[c.title[0],...c.items.flatMap(x=>[native(x),t(x)])]}))
+ if(english())cases24.forEach((v,n)=>a.push({id:n<4?'hotel':'travel',name:v[0],level:'A2',icon:'🐾',episode:n,keys:[v[1]]}))
+ LEVELS.forEach(([level],rank)=>files234[state.target].stories.forEach(([name],story)=>{
+  a.push({level,rank,story,name,icon:icons234[story],keys:[files234[state.base].stories[story][0],files234[state.target].stories[story][rank+1],files234[state.base].stories[story][rank+1]]})
+ }))
+ for(const r of a){r.label=norm(r.name);r.index=norm(r.keys.join(' '))}
+ let start=0,history=[]
+ function draw(){
+  d.style.setProperty('--finder235',Math.floor((window.visualViewport?.height||innerHeight)*.9)+'px')
+  const q=norm(input.value),rows=a.filter(r=>q?r.label.includes(q)||r.index.includes(q):r.level===levelFilter)
+  if(q)rows.sort((x,y)=>Number(y.label.includes(q))-Number(x.label.includes(q))||Number(y.level===levelFilter)-Number(x.level===levelFilter))
+  out.replaceChildren()
+  let end=start
+  for(const r of rows.slice(start,start+5)){
+   const b=document.createElement('button');b.className='ghost';b.dir='auto'
+   b.textContent=r.icon+' '+r.name+' · '+r.level
+   b.onclick=()=>{d.close();levelFilter=r.level;fromShelf=true;section=0
+    if(r.rank!=null)return file234(r.rank,r.story)
+    course=availableCourse().find(c=>c.id===r.id);prepare(r.episode??-1);intro()}
+   out.append(b)
+   if(d.scrollHeight>d.clientHeight+1&&end>start){b.remove();break}
+   end++
+  }
+  nav.firstChild.disabled=!start;nav.lastChild.disabled=end>=rows.length
+  nav.children[1].textContent=rows.length?(start||end<rows.length?(start+1)+'–'+end+' / '+rows.length:''):l('empty')
+  nav.firstChild.onclick=()=>{start=history.pop()||0;draw()}
+  nav.lastChild.onclick=()=>{history.push(start);start=end;draw()}
+ }
+ input.oninput=()=>{start=0;history=[];draw()}
+ document.body.append(d);d.showModal();input.focus();draw()
+ const resize=()=>{if(d.open){start=0;history=[];draw()}}
+ window.visualViewport?.addEventListener('resize',resize)
+ d.addEventListener('close',()=>window.visualViewport?.removeEventListener('resize',resize),{once:true})
+}
+
 function shelf(p=0){
  section=p;fromShelf=true;
  const lib=availableCourse(),rows=lib.map((c,i)=>[i,-1,local(c.title)]).filter(([i])=>lib[i].level===levelFilter);
  if(english()&&levelFilter==='A2')rows.unshift(...cases24.map((k,n)=>[lib.findIndex(c=>c.id===(n<4?'hotel':'travel')),n,'🐾 '+k[0]]));
- const size=Math.min(8,Math.max(3,Math.floor((app.clientHeight-261)/75))),pages=Math.ceil(rows.length/size);p=section=Math.min(p,pages-1);
- render('<div class="lesson-shell stack s24"><div class="between">'+btn('exitShelf()','← '+l('back'),'ghost')+'<b>🎧 '+L(0)+'</b></div><div class="controls24 levels218">'+LEVELS.map(([z],i)=>btn('level('+i+')',z,z===levelFilter?'secondary':'ghost')).join('')+'</div>'+btn('collection234(0)','🔎 '+esc(files234[state.base].rows[0][0])+' →','secondary')+rows.slice(p*size,p*size+size).map(([i,n,label])=>{
+ const saved=last235(),resume=saved?btn('restore235()',esc(l('continue'))+' · '+saved.level+' · '+esc(saved.name),'secondary resume235'):'';const size=Math.min(8,Math.max(2,Math.floor((app.clientHeight-261-(saved?66:0))/75))),pages=Math.ceil(rows.length/size);p=section=Math.min(p,pages-1);
+ render('<div class="lesson-shell stack s24"><div class="between">'+btn('exitShelf()','← '+l('back'),'ghost')+'<b>🎧 '+L(0)+'</b>'+btn('search235()','🔍','ghost')+'</div>'+resume+'<div class="controls24 levels218">'+LEVELS.map(([z],i)=>btn('level('+i+')',z,z===levelFilter?'secondary':'ghost')).join('')+'</div>'+btn('collection234(0)','🔎 '+esc(files234[state.base].rows[0][0])+' →','secondary')+rows.slice(p*size,p*size+size).map(([i,n,label])=>{
  let r=state.studio24?.[idFor(lib[i].id,n)];
  return btn('pick('+i+','+n+')',(r?.finished?'✓ ':n<0?lib[i].icon+' ':'')+esc(label)+(r?.miss.length?' ↻ '+r.miss.length:''),'ghost')
  }).join('')+'<div class="between">'+(p?btn('shelf('+(p-1)+')','‹','ghost'):'<span></span>')+'<strong>'+(p+1)+' / '+pages+'</strong>'+(p+1<pages?btn('shelf('+(p+1)+')','›','ghost'):'<span></span>')+'</div></div>','studio24')
@@ -532,5 +605,5 @@ return {refresh225(){
   if(el&&!el.parentElement.querySelector('.ipa24'))el.insertAdjacentHTML('afterend',ipa(el.textContent))
  }
  app.querySelectorAll('#wordList strong').forEach(el=>{if(!el.parentElement.querySelector('.ipa24'))el.insertAdjacentHTML('afterend',ipa(el.textContent))})
-},collection234,file234,rank234(i){levelFilter=LEVELS[i][0];collection234(0)},explain,checkRule,example(){speak(notes[noteIndex][5])},pause,deck,word,remember,turn,previous(){sequence=Math.max(0,sequence-1);card()},againWords(){flash=[...book.reviewWords];sequence=0;card()},shelf,exitShelf(){fromShelf=false;home()},level(i){levelFilter=LEVELS[i][0];shelf()},pick(i,n){course=availableCourse()[i];prepare(n);intro()},prepare,open(n){fromShelf=false;prepare(n);intro()},intro,start,retry,answer,next,leave(){if(course?.rank!=null)return collection234(section);if(fromShelf)return shelf(section);showPath(course.id,returnPage)},play(i){stop();speak(i<0?(clip||passage):words[i][0],state.target,i===-2)},stop,line(i){speak(split()[i])},token(el){speak(el.textContent);const hint=app.querySelector('#hint24');hint.innerHTML='<b>'+esc(el.textContent)+'</b>'+ipa(el.textContent)+esc(hintTranslation(el.textContent));hint.style.display='block';clearTimeout(hint._timer);hint._timer=setTimeout(()=>hint.style.display='none',3500)},listenQ(){speak(questions[position][4])},inspect(){return {notes,clip,questions,words,passage,book}}}
+},restore235,search235,collection234,file234,rank234(i){levelFilter=LEVELS[i][0];collection234(0)},explain,checkRule,example(){speak(notes[noteIndex][5])},pause,deck,word,remember,turn,previous(){sequence=Math.max(0,sequence-1);card()},againWords(){flash=[...book.reviewWords];sequence=0;card()},shelf,exitShelf(){fromShelf=false;home()},level(i){levelFilter=LEVELS[i][0];shelf()},pick(i,n){course=availableCourse()[i];prepare(n);intro()},prepare,open(n){fromShelf=false;prepare(n);intro()},intro,start,retry,answer,next,leave(){if(course?.rank!=null)return collection234(section);if(fromShelf)return shelf(section);showPath(course.id,returnPage)},play(i){stop();speak(i<0?(clip||passage):words[i][0],state.target,i===-2)},stop,line(i){speak(split()[i])},token(el){speak(el.textContent);const hint=app.querySelector('#hint24');hint.innerHTML='<b>'+esc(el.textContent)+'</b>'+ipa(el.textContent)+esc(hintTranslation(el.textContent));hint.style.display='block';clearTimeout(hint._timer);hint._timer=setTimeout(()=>hint.style.display='none',3500)},listenQ(){speak(questions[position][4])},inspect(){return {notes,clip,questions,words,passage,book}}}
 })();

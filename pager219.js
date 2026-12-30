@@ -75,3 +75,24 @@
  app.addEventListener('load',schedule,true)
  document.fonts.ready.then(schedule)
 })()
+;(()=>{
+const actions={
+ en:'Previous|Next|Pause or resume|Stop|Search',ru:'Назад|Далее|Пауза или продолжить|Остановить|Поиск',it:'Indietro|Avanti|Pausa o riprendi|Ferma|Cerca',es:'Anterior|Siguiente|Pausar o continuar|Detener|Buscar',fr:'Précédent|Suivant|Pause ou reprise|Arrêter|Rechercher',de:'Zurück|Weiter|Pause oder fortsetzen|Stopp|Suchen',pt:'Anterior|Próximo|Pausar ou continuar|Parar|Pesquisar',hi:'पिछला|अगला|रोकें या जारी रखें|बंद करें|खोजें',ar:'السابق|التالي|إيقاف مؤقت أو متابعة|إيقاف|بحث',zh:'上一页|下一页|暂停或继续|停止|搜索',ja:'前へ|次へ|一時停止または再開|停止|検索'}
+function label(root){
+ const [prev,next,pause,stop,search]=(actions[state.base]||actions.en).split('|')
+ const labels={'‹':prev,'›':next,'←':prev,'→':next,'⏸':pause,'■':stop,'🔍':search,'🐢':l('listenSlow'),'🔊':l('listen')}
+ for(const el of root.querySelectorAll('button')){
+  const name=labels[el.textContent.trim()]
+  if(name&&(!el.hasAttribute('aria-label')||el.matches('.pause221,[data-auto235]'))){
+   el.setAttribute('aria-label',name);el.dataset.auto235=''
+  }
+ }
+ for(const el of root.querySelectorAll('.levels218 button'))el.setAttribute('aria-pressed',String(el.textContent.trim()===levelFilter))
+ for(const el of root.querySelectorAll('#page219,.example221,.deck219 .phrase,.token24'))el.lang=lang(state.target)[3]
+ for(const el of root.querySelectorAll('#paging219 span,#flip219 span'))el.setAttribute('aria-live','polite')
+}
+let tick
+const refresh=()=>{cancelAnimationFrame(tick);tick=requestAnimationFrame(()=>label(document))}
+new MutationObserver(refresh).observe(document.body,{childList:true,subtree:true})
+refresh()
+})()

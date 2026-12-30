@@ -165,3 +165,11 @@ html body #app .welcome-actions .welcome-course strong{font-size:20px!important}
  html body #app .welcome-screen .welcome-orbit{width:24dvh!important;height:24dvh!important;min-height:0!important}
  html body #app .welcome-screen h1{font-size:21px!important}
 }
+
+html body :is(button,input,select,summary):focus-visible{outline:3px solid #ffdc61!important;outline-offset:-3px}
+body dialog.finder235[open]{width:min(94vw,480px);max-height:var(--finder235,86dvh);grid-template-rows:auto auto auto auto;gap:7px;overflow:auto;align-content:start}
+body .finder235 .stack{display:grid;gap:5px}
+body .finder235 button,body .finder235 input{min-height:44px;font-size:18px;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+body .finder235 .between button{min-width:60px}
+body #app .resume235{white-space:normal;line-height:1.2}
+@media (prefers-reduced-motion: reduce){html body *,html body *::before,html body *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
