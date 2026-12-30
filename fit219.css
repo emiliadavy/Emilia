@@ -73,3 +73,26 @@ html body #app.paged219::after{content:'';display:block;min-height:56px;flex-shr
 body #app .vocab-self small{display:none}
 body #app #wordList{gap:5px}
 body #app #wordList .card{padding:5px 8px}
+body #app :is(.companion-short,.avatar-hero,.avatar-screen>.between .tag,.result-art:has(.avatar-art)),body #app .avatar-art:not(.footer-face23,.select-preview),body header #brand{display:none!important}
+body header .inner:has(.companion-nav23){display:flex!important;direction:ltr;justify-content:space-between;gap:4px}
+body header .inner>.companion-nav23{max-width:none;flex:1;min-width:0}
+body header .inner #header-tools{flex:none!important}
+.scores220{display:flex;align-items:center;gap:4px}
+body .scores220 button,body #app .scores220 button{border:0;border-radius:16px;background:#8888bb24;color:inherit;min-height:44px;padding:4px 6px;white-space:nowrap;font:bold 17px system-ui!important}
+body #app .welcome-screen>.scores220{position:absolute;right:10px;top:calc(var(--cutout218) + 19px);z-index:5}
+body #app .welcome-screen:has(.scores220)>.companion-nav23{left:10px;right:auto;direction:ltr;max-width:calc(100% - 211px)}
+body #app .welcome-actions .welcome-language{position:static;transform:none;width:auto;max-width:100%;margin:auto}
+body #app .welcome-actions .welcome-select{height:44px}
+.profile220{width:min(360px,92vw);box-sizing:border-box;max-height:88dvh;border:1px solid #49516c;border-radius:26px;padding:18px;background:#191e35;color:white;text-align:center}
+.profile220[open]{display:grid;gap:8px}
+.profile220::backdrop{background:#090c21aa;backdrop-filter:blur(5px)}
+.profile220 h2{margin:0;font-size:23px}
+.score220{line-height:1.55;font-size:17px;color:#dddffa}
+.profile220 button{min-height:46px;font-size:18px}
+.profile220 .ghost{background:#303651;color:white;border:0;border-radius:14px}
+@media(max-width:380px){body .scores220 button,body #app .scores220 button{padding:3px;font-size:16px!important}}
+.top220{position:absolute;inset:calc(var(--cutout218) + 8px) 10px auto;display:flex;direction:ltr;align-items:center;justify-content:space-between;z-index:5;gap:4px}
+body #app .top220 .companion-nav23{position:static;min-width:0;max-width:none;transform:none}
+body .companion-nav23 button.companion-nav-name23,body #app .top220 button.companion-nav-name23{overflow:hidden;text-overflow:ellipsis;min-width:0;white-space:nowrap;display:block}
+body #app .top220 .scores220{position:static;flex:none}
+@media(max-height:790px){.profile220[open]{gap:5px;padding:12px}.profile220 button{min-height:42px;padding:6px}}
