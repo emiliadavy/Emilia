@@ -164,6 +164,11 @@ function recognise225(){
  try{rec.start();el.textContent='🎙 …'}catch{el.textContent=ui225('retry')}
 }
 function enhance225(){
+ const pairButton=app.querySelector('[onclick="startMatch()"]')
+ if(pairButton&&active&&shortPairs228(active.items).length<3){
+  pairButton.setAttribute('onclick','listen228()')
+  pairButton.innerHTML='<span>🎧</span><strong>'+esc(l('hear'))+'</strong><span>›</span>'
+ }
  loadAssets225(state.target);loadAssets225(state.base);if(state.target==="en"&&["basics","alphabet","alpha","basicquiz"].includes(page))loadAssets225("letter");
  if(recognition225){recognition225.abort();recognition225=null}
  const add=(parent,html)=>parent?.insertAdjacentHTML('beforeend',html)
@@ -320,10 +325,38 @@ function checkAnswer(value,j=-1){
 }
 function nextQuestion(){if(!locked)return;if(++qi<questions.length){showQuestion();return}if(practiceMode!=='review')done('practice');finishScreen(practiceMode,score,questions.length)}
 function finishScreen(mode,n,total){render('<div class="lesson-shell card stack result-center"><div class="result-art">'+avatarArt(state.avatar,state.gear,'celebrate')+pulseArt('mini')+'</div><h1>'+(isTest&&n===total?lex('Perfect! Champion!','Perfetto! Campione!','Идеально! Чемпион!'):l('complete'))+'</h1><p class="stat">'+(total?Math.round(n/total*100)+'%':'✓')+'</p><p>'+l('done')+': '+l(mode)+'</p>'+pulseBand()+'<button class="primary full" onclick="'+(mode==='study'?'startPractice()':'backTopic()')+'">'+l(mode==='study'?'practice':'continue')+' →</button><button class="ghost full" onclick="home()">'+l('menu')+'</button></div>','result')}
-function startMatch(){const seenT=new Set(),seenB=new Set();const items=(active.id==='__lab'?active.items:sessionItems(active.items,state.matchSeen)).filter(i=>{if(seenT.has(t(i))||seenB.has(native(i)))return false;seenT.add(t(i));seenB.add(native(i));return true});matching={remaining:items,left:items.slice(0,5),right:shuffle(items.slice(0,5)),selected:null,matched:[],total:items.length,complete:0};drawMatch()}
-function drawMatch(message=''){const m=matching;render(shell(l('match'),Math.min(m.complete+1,m.total),m.total,'<div class="card stack"><h2>'+l('matchPrompt')+'</h2><div class="match-grid"><div class="matching">'+m.left.map((i,j)=>'<button class="choice '+(m.selected===j?'selected':'')+'" '+(m.matched.includes(i.id)?'disabled':'')+' onclick="matchLeft('+j+')" dir="auto">'+(m.matched.includes(i.id)?'✓ ':'')+esc(t(i))+'</button>').join('')+'</div><div class="matching">'+m.right.map((i,j)=>'<button class="choice" '+(m.matched.includes(i.id)?'disabled':'')+' onclick="matchRight('+j+')" dir="auto">'+(m.matched.includes(i.id)?'✓ ':'')+esc(native(i))+'</button>').join('')+'</div></div><div aria-live="polite" class="muted">'+esc(message)+'</div></div>'),'match')}
+function shortPairs228(items){
+ const left=new Set(),right=new Set()
+ const short=x=>x&&Array.from(x.trim()).length<=21&&x.trim().split(/\s+/).length<=3
+ return items.filter(i=>{
+  const a=t(i),b=native(i)
+  if(!short(a)||!short(b)||left.has(norm(a))||right.has(norm(b)))return false
+  left.add(norm(a));right.add(norm(b));return true
+ })
+}
+function listen228(){
+ const items=shuffle(active.items).slice(0,SESSION_SIZE)
+ if(!items.length)return
+ const pool=items.length>=4?items:items.concat(allItems().slice(0,12))
+ practiceMode=active.id==='__lab'?'labtest':'pairlisten'
+ questions=items.map(item=>({kind:'listen',item,opts:choices(pool,item,state.base),answer:native(item)}))
+ qi=score=0;showQuestion()
+}
+function startMatch(){
+ const items=shuffle(shortPairs228(active.items)).sort((a,b)=>Number(!!state.matchSeen[key(a)])-Number(!!state.matchSeen[key(b)]))
+ for(let count=Math.min(5,items.length);count>=3;count--){
+  const left=items.slice(0,count),right=shuffle([...left])
+  if(right.every((x,j)=>x===left[j]))right.push(right.shift())
+  matching={left,right,selected:null,matched:[],total:count,complete:0}
+  app.classList.remove('paged219')
+  drawMatch(l('wrongPair'))
+  if(app.scrollHeight<=app.clientHeight+1){drawMatch();return}
+ }
+ listen228()
+}
+function drawMatch(message=''){const m=matching;render(shell(l('match'),Math.min(m.complete+1,m.total),m.total,'<div class="card stack"><h2>'+l('matchPrompt')+'</h2><div class="match-grid"><div class="matching">'+m.left.map((i,j)=>'<button class="choice '+(m.selected===j?'selected':'')+'" '+(m.matched.includes(i.id)?'disabled':'')+' onclick="matchLeft('+j+')" dir="auto">'+esc(t(i))+'</button>').join('')+'</div><div class="matching">'+m.right.map((i,j)=>'<button class="choice" '+(m.matched.includes(i.id)?'disabled':'')+' onclick="matchRight('+j+')" dir="auto">'+esc(native(i))+'</button>').join('')+'</div></div><div aria-live="polite" class="muted">'+esc(message)+'</div></div>'),'match')}
 function matchLeft(j){matching.selected=j;drawMatch()}
-function matchRight(j){const m=matching;if(m.selected===null)return;const a=m.left[m.selected],b=m.right[j];state.answers++;if(a.id!==b.id){playSound('wrong');miss(a);drawMatch(l('wrongPair'));return}playSound('correct');state.correct++;mark(a);if(active?.id!=='__lab')state.matchSeen[key(a)]=true;save();xp(3);m.complete++;m.matched.push(a.id);m.selected=null;if(m.complete===m.total){if(active?.items.every(i=>state.matchSeen[key(i)]))done('match');finishScreen('match',m.total);return}if(m.matched.length===m.left.length){m.left=m.remaining.slice(m.complete,m.complete+5);m.right=shuffle(m.left);m.matched=[]}drawMatch(l('correct'))}
+function matchRight(j){const m=matching;if(m.selected===null)return;const a=m.left[m.selected],b=m.right[j];state.answers++;if(a.id!==b.id){playSound('wrong');miss(a);drawMatch(l('wrongPair'));return}playSound('correct');state.correct++;mark(a);if(active?.id!=='__lab')state.matchSeen[key(a)]=true;save();xp(3);m.complete++;m.matched.push(a.id);m.selected=null;if(m.complete===m.total){if(active?.id!=='__lab')done('match');finishScreen('match',m.total);return}drawMatch(l('correct'))}
 let readingItem=null,readingOpts=[],readingDone=false,readingCorrect=0,readingIdx=0,readingItems=[],readingComprehension=null;
 function readingCardItems(){const s=active.items.filter(i=>/[.!?。！？؟।]$/.test(t(i,'en')));return (s.length?s:active.items).slice(0,5)}
 function readingText(code){const mini=miniText[active.id];if(mini&&['en','it','ru'].includes(state.base))return mini[code];const sentences=active.items.filter(i=>/[.!?。！？؟।]$/.test(t(i,'en')));return (sentences.length?sentences:active.items).slice(0,5).map(i=>t(i,code)).join(active.extended?' · ':' ')}
@@ -458,11 +491,11 @@ function startPractice(items=active.items,mode='practice'){
 }
 function finishScreen(mode,n,total){
  recordPathScore(mode,n,total);syncTopicProgress();
- const isTest=typeof total==='number'&&total>0&&['practice','checkpoint','review','labtest','alphabet','basictest','pathlisten','pathmaster','pathdialogue','memory','preview'].includes(mode);
+ const isTest=typeof total==='number'&&total>0&&['practice','checkpoint','review','labtest','alphabet','basictest','pairlisten','pathlisten','pathmaster','pathdialogue','memory','preview'].includes(mode);
  const passed=isTest&&mode!=='preview'&&n/total>=.8;
  if(passed){state.pulseWins++;save()}playSound(isTest&&n===total?'perfect':(passed||!isTest)?'complete':'correct')
  const actor=avatarArt(state.avatar,state.gear,'celebrate '+(passed?'celebrate-success':''));
- const next=mode==='study'?(studyRemaining>0?'startStudy()':'startPractice()'):mode==='practice'&&active&&active.items.some(i=>!state.practiceSeen[key(i)])?'startPractice()':mode==='match'&&active?.id!=='__lab'&&active?.items.some(i=>!state.matchSeen[key(i)])?'startMatch()':(mode==='labtest'||mode==='selfstudy'||active?.id==='__lab')?'showSelfStudy()':mode==='basictest'?'showBasics()':mode==='memory'?'showMemory()':'backTopic()';
+ const next=mode==='study'?(studyRemaining>0?'startStudy()':'startPractice()'):mode==='practice'&&active&&active.items.some(i=>!state.practiceSeen[key(i)])?'startPractice()':(mode==='labtest'||mode==='selfstudy'||active?.id==='__lab')?'showSelfStudy()':mode==='basictest'?'showBasics()':mode==='memory'?'showMemory()':'backTopic()';
  const nextLabel=mode==='study'&&studyRemaining>0?lex('Next 10 cards','Prossime 10 schede','Следующие 10 карточек'):mode==='study'?l('practice'):(next==='startPractice()'||next==='startMatch()')?lex('Next short session','Prossima sessione breve','Следующая короткая сессия'):l('continue');
  const msg=passed?'<div class="celebration-note">✦ '+lex('Pulse grew!','Pulse è cresciuto!','Pulse вырос!')+' · '+state.pulseWins+' '+lex('successful tests','test superati','успешных тестов')+'</div>':isTest?'<p class="muted small">'+lex('Every attempt helps you learn.','Ogni tentativo ti aiuta a imparare.','Каждая попытка помогает учиться.')+'</p>':'';
  render('<div class="lesson-shell card stack result-center"><div class="result-art result-growth" style="--grow:'+Math.min(1.25,1+state.pulseWins*.025)+'">'+actor+ pulseArt('mini')+'</div><h1>'+(isTest&&n===total?lex('Perfect! Champion!','Perfetto! Campione!','Идеально! Чемпион!'):l('complete'))+'</h1><p class="stat">'+(total?Math.round(n/total*100)+'%':'✓')+'</p>'+msg+'<p class="muted small">'+lex('Take a break or keep going.','Fai una pausa o continua.','Можно отдохнуть или продолжить.')+'</p>'+pulseBand()+'<button class="primary full" onclick="'+next+'">'+nextLabel+' →</button><button class="ghost full" onclick="home()">'+l('menu')+'</button></div>','result')
@@ -471,7 +504,7 @@ function returnToPath(){if(active?.parentId)showPath(active.parentId,pathPage);e
 function backTopic(){stopVoice();if(active?.id==='__lab'||['labflip','lab'].includes(page)||practiceMode==='labtest'&&page==='question'){showSelfStudy();return}if(practiceMode==='memory'&&page==='question'){showMemory();return}if(active?.parentId){if(page!=='result'&&pathGroups(findTopic(active.parentId)).some(g=>g.id===active.groupId&&g.type==='content'))showLessonDetail();else returnToPath();return}if(active)openTopic(active.id);else home()}
 function labItems(scope=labScope){const items=allItems();return scope==='known'?items.filter(i=>state.known[key(i)]):scope==='missed'?items.filter(i=>state.missed[key(i)]):availableCourse().filter(c=>c.level===state.level).flatMap(c=>c.items)}
 function showSelfStudy(scope=labScope){stopVoice();active=null;labScope=scope;const pool=labItems();render('<div class="lesson-shell stack"><div class="between"><button class="ghost" onclick="showWords()">← '+l('back')+'</button></div>'+headline(l('selfstudy'),lex('Short practice with your vocabulary.','Esercizi brevi con il tuo vocabolario.','Короткие тренировки со своим словарём.'))+pulseBand()+'<div class="scope-row">'+[['known',lex('Learned','Studiate','Изученные')],['missed',lex('Mistakes','Errori','Ошибки')],['level',state.level]].map(([k,v])=>'<button class="secondary '+(k===labScope?'selected':'')+'" onclick="showSelfStudy(\''+k+'\')">'+v+'</button>').join('')+'</div>'+(pool.length?'<div class="lab-grid"><button class="stage-card" onclick="startLab(\'flip\')"><span>🗂️</span><div><strong>'+lex('Flashcards','Schede','Карточки')+'</strong><p class="muted small">'+lex('Tap to flip and recall','Tocca e ricorda','Переверни и вспомни')+'</p></div></button><button class="stage-card" onclick="startLab(\'match\')"><span>🧩</span><div><strong>'+l('match')+'</strong><p class="muted small">'+lex('Connect words and meanings','Abbina parole e significati','Соедини слова и значения')+'</p></div></button><button class="stage-card" onclick="startLab(\'test\')"><span>✍️</span><div><strong>'+l('labtest')+'</strong><p class="muted small">'+lex('Up to 10 varied questions','Fino a 10 domande diverse','До 10 разных вопросов')+'</p></div></button></div>':'<div class="card stack"><p>'+lex('No cards here yet. Try your current level.','Nessuna scheda. Prova il tuo livello.','Здесь пока нет карточек. Попробуй свой уровень.')+'</p><button class="primary" onclick="showSelfStudy(\'level\')">'+state.level+'</button></div>')+'</div>','lab')}
-function startLab(mode){labDeck=shuffle(labItems()).slice(0,SESSION_SIZE);if(!labDeck.length)return;active={id:'__lab',level:state.level,items:labDeck};labIndex=0;labFlipped=false;labCorrect=0;if(mode==='flip'){showLabFlip();return}if(mode==='match'){startMatch();return}startPractice(labDeck,'labtest')}
+function startLab(mode){const pool=labItems(),pairs=mode==='match'?shortPairs228(pool):[];labDeck=shuffle(pairs.length>=3?pairs:pool).slice(0,SESSION_SIZE);if(!labDeck.length)return;active={id:'__lab',level:state.level,items:labDeck};labIndex=0;labFlipped=false;labCorrect=0;if(mode==='flip'){showLabFlip();return}if(mode==='match'){startMatch();return}startPractice(labDeck,'labtest')}
 function showLabFlip(){const i=labDeck[labIndex];render(shell(l('selfstudy'),labIndex+1,labDeck.length,'<button class="flip-card '+(labFlipped?'flipped':'')+'" onclick="labFlipped=!labFlipped;showLabFlip()"><span class="flip-label">'+lex(labFlipped?'Meaning':'Recall the meaning',labFlipped?'Significato':'Ricorda il significato',labFlipped?'Значение':'Вспомни значение')+'</span><span class="flip-art">'+cardIllustration(i)+'</span><strong dir="auto">'+esc(labFlipped?native(i):t(i))+'</strong><small>↻ '+lex('Tap to flip','Tocca per girare','Нажми, чтобы перевернуть')+'</small></button><button class="secondary" onclick="speakLab()">🔊 '+l('listen')+'</button>'+(labFlipped?'<div class="row"><button class="ghost" onclick="nextLabFlip(false)">'+l('again')+'</button><button class="primary" onclick="nextLabFlip(true)">'+l('remember')+'</button></div>':'<button class="primary" onclick="labFlipped=true;showLabFlip()">'+l('reveal')+'</button>')),'labflip')}
 function speakLab(){speak(t(labDeck[labIndex]))}
 function nextLabFlip(ok){const i=labDeck[labIndex];if(ok){labCorrect++;mark(i);xp(1)}else miss(i);if(++labIndex===labDeck.length){finishScreen('selfstudy',labCorrect,labDeck.length);return}labFlipped=false;showLabFlip()}

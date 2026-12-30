@@ -143,3 +143,13 @@ html body #app.paged219::after{min-height:var(--tail227,56px)}
 html body #app #wordList>.card{min-width:0;height:auto;max-height:none}
 html body #app #wordList>.card>.row,html body #app #wordList>.card>.row>div:last-child{min-width:0;overflow-wrap:anywhere}
 html body #app #wordList :is(.iconbutton,.tile-art){flex-shrink:0}
+
+html body #app:has(.match-grid) .lesson-shell{animation:none!important;gap:6px!important}
+html body #app:has(.match-grid) .pulse-coach{display:none!important}
+html body #app:has(.match-grid) .card{padding:7px!important}
+html body #app:has(.match-grid) h2{font-size:18px!important;line-height:1.2;margin:0}
+html body #app .match-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));direction:ltr;gap:7px}
+html body #app .match-grid .matching{display:flex;flex-direction:column;gap:6px}
+html body #app .match-grid button.choice{font-size:18px!important;line-height:1.16!important;min-height:46px;padding:7px 5px!important;overflow-wrap:anywhere;white-space:normal}
+html body #app .match-grid button:disabled{background:#21463f;opacity:.72;border-color:#94cb85;text-decoration:line-through}
+html body #app .match-grid+[aria-live]{min-height:2.6em}
