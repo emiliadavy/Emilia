@@ -65,7 +65,7 @@ window.Course236=(()=>{
   stopVoice()
   session={target:state.target,from:page}
   const opts=LANGS.filter(a=>a[0]!==state.base).map(([z,name,flag])=>'<option value="'+z+'" '+(z===session.target?'selected':'')+'>'+flag+' '+esc(displayLang(z))+'</option>').join('')
-  render('<section class="lesson-shell stack placement236">'+button('exit()','← '+l('back'))+'<div class="card stack"><h2>'+say(1)+'</h2><select aria-label="'+esc(say(1))+'" class="lang-select" id="target236">'+opts+'</select><strong>'+say(13)+'</strong><p>'+say(2)+'</p><p>'+say(11)+'</p>'+button('beginTest()',l('start')+' →','primary')+'</div></section>','placement')
+  render('<section class="lesson-shell stack placement236">'+button('exit()','← '+l('back'))+'<div class="card stack"><h2>'+say(1)+'</h2><select aria-label="'+esc(say(1))+'" class="lang-select" id="target236">'+opts+'</select><strong>'+say(13)+'</strong><p>'+say(2)+'</p><p>'+say(11)+'</p>'+button('beginTest()',({ru:'Начать тест',en:'Start test',it:'Inizia il test',de:'Test starten',fr:'Commencer le test',es:'Empezar el test',pt:'Iniciar o teste',zh:'开始测试',ja:'テストを始める',hi:'टेस्ट शुरू करें',ar:'ابدأ الاختبار'})[state.base]+' →','primary')+'</div></section>','placement')
  }
  function exit(){
   const old=session?.from;session=null

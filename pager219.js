@@ -20,7 +20,25 @@
   app.classList.remove('paged219')
   controls.hidden=true
   app.removeAttribute('data-fit226')
-  if(!app.querySelector('.welcome-screen') && app.clientHeight>=220){
+  const welcome239=app.querySelector('.welcome-screen')
+  if(welcome239){
+   page=0;stops=[];app.scrollTop=0;app.style.removeProperty('--trim227')
+   const core=welcome239.querySelector('.welcome-core'),art=core.querySelector('.welcome-orbit')
+   welcome239.removeAttribute('data-tight239')
+   welcome239.style.setProperty('--art239','120px')
+   for(let stage=0;stage<4;stage++){
+    const parts=[...core.children].filter(x=>getComputedStyle(x).display!=='none')
+    const free=core.clientHeight-parts.reduce((n,x)=>n+(x===art?0:x.offsetHeight),0)-Math.max(0,parts.length-1)*6
+    if(stage===3&&free>=0)break
+    if(free>=138){
+     welcome239.style.setProperty('--art239',Math.min(free-18,Math.floor(core.clientWidth*.78),300)+'px')
+     break
+    }
+    welcome239.dataset.tight239=String(stage+1)
+   }
+   return
+  }
+  if(app.clientHeight>=220){
    for(const stage of ['1','2']){
     if(app.scrollHeight<=app.clientHeight+1)break
     app.dataset.fit226=stage
