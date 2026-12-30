@@ -475,10 +475,16 @@ choices=function(items,i,code){
  const given=new Set(items.map(x=>x.id)),topicItems=owner?.items||[],related=owner?(idx.byLevel.get(owner.level)||[]):[];
  const en=i.text.en||'',len=words14(en).length;
  const candidates=new Map(),used=new Set([norm(answer)]),seenIds=new Set([i.id]);
- for(const x of [...items,...topicItems,...related]){
+ const other=code===state.target?state.base:state.target,sourceKey=norm(t(i,other));
+ const aliases=x=>equivalents230(x,code,t(x,code)).map(v=>canonical225(v,code,true)).filter(Boolean);
+ const blocked=new Set(aliases(i)),opts=[];
+ // Prefer the lesson itself. Expand only if it cannot supply three independent alternatives.
+ for(const pool of [topicItems,items,related]){
+ candidates.clear();
+ for(const x of pool){
   if(seenIds.has(x.id))continue;seenIds.add(x.id);
   const xOwner=idx.byId.get(x.id),xForm=form14(x,xOwner),txt=t(x,code),source=t(x,code===state.target?state.base:state.target);
-  if(!txt||!source||!norm(txt)||used.has(norm(txt))||norm(source)===norm(t(i,code===state.target?state.base:state.target)))continue;
+  if(!txt||!source||!norm(txt)||used.has(norm(txt))||norm(source)===sourceKey)continue;
   // Noun labels and bare terms may coexist (e.g. apple / a pear); never mix a
   // question with a statement, a bare number, or unrelated single-word label.
   const comparable=xForm===form||(['noun','term'].includes(form)&&['noun','term'].includes(xForm));
@@ -491,9 +497,16 @@ choices=function(items,i,code){
   if(!same&&!linked&&!given.has(x.id)&&similarity===0&&size>Math.max(1,Math.ceil(len*.4)))continue;
   const rank=(same?100:linked?75:given.has(x.id)?50:0)+(xForm===form?25:0)+similarity*25-Math.min(size,10)*3+Math.random();
   const key=norm(txt),old=candidates.get(key);
-  if(!old||rank>old.rank)candidates.set(key,{rank,txt});
+  if(!old||rank>old.rank)candidates.set(key,{rank,txt,x});
  }
- const opts=[...candidates.values()].sort((a,b)=>b.rank-a.rank).slice(0,3).map(x=>x.txt);
+ for(const {txt,x} of [...candidates.values()].sort((a,b)=>b.rank-a.rank)){
+  const forms=aliases(x);
+  if(forms.some(v=>blocked.has(v))||opts.some(v=>conflict225(v,txt,code)))continue;
+  opts.push(txt);used.add(norm(txt));forms.forEach(v=>blocked.add(v));
+  if(opts.length===3)break;
+ }
+ if(opts.length===3)break;
+ }
  // If the topic is exceptionally sparse, prefer fewer coherent choices to
  // meaningless filler. The UI also supports two-option questions.
  return shuffle([answer,...opts]);

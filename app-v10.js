@@ -68,7 +68,7 @@ const translit225=(s,c)=> {
  return ''
 }
 function secureOptions225(q){
- if(!q?.opts||q.opts.length<2||q.fillBlank||q.kind==='order')return
+ if(!q?.opts||q.fillBlank||q.kind==='order')return
  const code=q.answer===native(q.item)?state.base:state.target
  const allowed=['translate','reverse','listen'].includes(q.kind)?equivalents230(q.item,code,q.answer):[q.answer]
  q.opts=[...new Set(q.opts)].filter(a=>a===q.answer||!allowed.some(x=>conflict225(a,x,code)))
@@ -284,7 +284,7 @@ function answer225(q,value,choice){
  if(choice>=0)return value===q.answer
  const canonical=x=>canonical225(x,state.target,q.kind==='type'&&!q.fillBlank)
  if(q.fillBlank)return norm(q.answer)===norm(value)
- if(q.kind==='order')return norm(value)===norm(q.answer)
+ if(q.kind==='order'){const clean=x=>['zh','ja'].includes(state.target)?norm(x).replace(/\s/g,''):norm(x);return clean(value)===clean(q.answer)}
  const given=canonical(value),accepted=q.kind==='type'?equivalents230(q.item,state.target,q.answer):[q.answer]
  if(state.target==='hi'&&q.kind==='type'){
   const original=Object.keys(femaleHi225).find(x=>femaleHi225[x]===q.answer)
