@@ -70,7 +70,8 @@ const translit225=(s,c)=> {
 function secureOptions225(q){
  if(!q?.opts||q.opts.length<2||q.fillBlank||q.kind==='order')return
  const code=q.answer===native(q.item)?state.base:state.target
- q.opts=[...new Set(q.opts)].filter(a=>a===q.answer||!conflict225(a,q.answer,code))
+ const allowed=['translate','reverse','listen'].includes(q.kind)?equivalents230(q.item,code,q.answer):[q.answer]
+ q.opts=[...new Set(q.opts)].filter(a=>a===q.answer||!allowed.some(x=>conflict225(a,x,code)))
  if(!q.opts.includes(q.answer))q.opts.push(q.answer)
  if(q.opts.length===1&&q.item&&['translate','listen','reverse'].includes(q.kind)){
   q.kind=q.kind==='listen'?'dictation':'type';q.answer=t(q.item);delete q.opts
@@ -158,8 +159,8 @@ function recognise225(){
  stopVoice();rec.lang=lang(state.target)[3];rec.maxAlternatives=3
  rec.onresult=e=>{
   const results=Array.from(e.results[0],r=>r.transcript)
-  const yes=results.some(v=>answer225({kind:'dictation',item:i,answer:t(i)},v,-1))
-  el.textContent=(yes?'✓ ':'↻ ')+results[0]+' · '+t(i)
+  const match=results.find(v=>answer225({kind:'dictation',item:i,answer:t(i)},v,-1))
+  el.textContent=(match?'✓ ':'↻ ')+(match||results[0])+' · '+t(i)
  }
  rec.onerror=()=>el.textContent=ui225('retry')
  rec.onend=()=>{if(recognition225===rec)recognition225=null}
@@ -242,6 +243,7 @@ function canonical225(value,code,loose=false){
  if(code==='en'){
   s=s.replace(/\b(i'm|i've|i'll|you're|we're|they're|it's|he's|she's|that's|what's|there's|can't|won't|let's)\b/g,x=>({"i'm":"i am","i've":"i have","i'll":"i will","you're":"you are","we're":"we are","they're":"they are","it's":"it is","he's":"he is","she's":"she is","that's":"that is","what's":"what is","there's":"there is","can't":"cannot","won't":"will not","let's":"let us"})[x]).replace(/\b(is|are|has|have|had|was|were|do|does|did|could|would|should)n't\b/g,'$1 not')
   s=s.replace(/\b(center|centers|color|colors|favorite|theater|neighbor|neighbors|traveling|traveled|organized|organization|behavior|apartment)\b/g,x=>({center:'centre',centers:'centres',color:'colour',colors:'colours',favorite:'favourite',theater:'theatre',neighbor:'neighbour',neighbors:'neighbours',traveling:'travelling',traveled:'travelled',organized:'organised',organization:'organisation',behavior:'behaviour',apartment:'apartment'})[x])
+  s=s.replace(/\b(you|we|they)'ve\b/g,'$1 have').replace(/\b(you|we|they|he|she|it)'ll\b/g,'$1 will').replace(/\b(must|might|need)n't\b/g,'$1 not')
   if(loose&&/^(an? )?[a-z]+$/.test(s.replace(/[.!?]$/,'')))s=s.replace(/^an? /,'')
  }
  if(code==='hi')s=s.replace(/हूं/g,'हूँ').replace(/ख़र्च/g,'खर्च').replace(/मुलाक़ात/g,'मुलाकात').replace(/[‌‍]/g,'')
@@ -250,13 +252,19 @@ function canonical225(value,code,loose=false){
  if(['ja','zh'].includes(code))s=s.replace(/\s/g,'')
  return s.replace(/[.,!?¿¡…।。！？，؟؛:;"«»“”]/gu,'').replace(/\s+/gu,' ').trim()
 }
+function equivalents230(item,code,answer){
+ const forms=code==='hi'?femaleHi225:feminine225[code]
+ const values=new Set([answer,...(variants230.get(item)?.[code]||[])])
+ if(forms)for(const [a,b] of Object.entries(forms))if(values.has(a)||values.has(b)){values.add(a);values.add(b)}
+ return [...values]
+}
 function answer225(q,value,choice){
  if(choice>=0)return value===q.answer
  const canonical=x=>canonical225(x,state.target,q.kind==='type'&&!q.fillBlank)
  if(q.fillBlank)return norm(q.answer)===norm(value)
  if(q.kind==='order')return norm(value)===norm(q.answer)
- const given=canonical(value),accepted=[q.answer]
- if(state.target==='hi'){
+ const given=canonical(value),accepted=q.kind==='type'?equivalents230(q.item,state.target,q.answer):[q.answer]
+ if(state.target==='hi'&&q.kind==='type'){
   const original=Object.keys(femaleHi225).find(x=>femaleHi225[x]===q.answer)
   accepted.push(original,femaleHi225[q.answer])
   if(q.kind==='type'&&key225(q.item.text.en)==='nice to meet you')accepted.push('आपसे मिलकर अच्छा लगा।','तुमसे मिलकर अच्छा लगा।','तुमसे मिलकर खुशी हुई।')

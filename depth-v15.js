@@ -620,17 +620,20 @@ function card225(i){
  }
  return {...i,text}
 }
+const variants230=new WeakMap()
 function course225(){
  const cacheKey=[state.base,state.target,state.speaker225].join(':')
  if(decks15.has(cacheKey))return decks15.get(cacheKey)
  const specialized=new Map(priorCourse15().map(c=>[c.id,c]))
  const output=COURSE.map(raw=>{
-  const id=raw.id,old=specialized.get(id),items=[],seen=new Set(),base=old||raw
+  const id=raw.id,old=specialized.get(id),items=[],seen=new Set(),pairs=new Set(),base=old||raw
   function add(i){
    if(!i.text[state.base]||!i.text[state.target])return
    const x=card225(i),k=topicKey225(x.text.en)
    if(seen.has(k)||!k)return
-   seen.add(k);items.push(x)
+   const pair=JSON.stringify([norm(t(x)),norm(native(x))])
+   if(pairs.has(pair))return
+   pairs.add(pair);seen.add(k);items.push(x)
   }
   for(const x of base.items)add(x)
   for(const [bank,j] of routes225[id]||[]){
@@ -639,6 +642,19 @@ function course225(){
   }
   for(const i of contexts225[id]||[])add(i)
   for(const [j,text] of (supplement225[id]||[]).entries())add({id:id+'-extra225-'+j,text,icon:raw.icon})
+  for(const field of [state.base,state.target]){
+   const groups=new Map()
+   for(const i of items){
+    const value=key225(i.text[field])
+    if(!groups.has(value))groups.set(value,[])
+    groups.get(value).push(i)
+   }
+   for(const group of groups.values())if(group.length>1){
+    const out=field===state.base?state.target:state.base
+    const alternatives=group.map(i=>i.text[out])
+    for(const i of group)variants230.set(i,{...variants230.get(i),[out]:alternatives})
+   }
+  }
   return {...base,items,base15:{...base,items},added15:[],newCount15:items.length,recapCount15:0}
  })
  if(decks15.size>=4){decks15.delete(decks15.keys().next().value);v14Indexes.clear()}

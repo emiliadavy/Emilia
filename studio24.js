@@ -1,3 +1,4 @@
+window.sounds24 ||= {}; Object.assign(window.sounds24.en ||= {},{"food bowl": "ˈfuːd bəʊl", "friendship": "ˈfrendʃɪp", "We spent a week by the sea.": "wi spent ə wiːk baɪ ðə siː", "When do you go on holiday?": "wen də ju ɡəʊ ɒn ˈhɒlədeɪ", "vaccine": "ˈvæksiːn", "missed call": "mɪst kɔːl", "voicemail": "ˈvɔɪsmeɪl", "phone number": "ˈfəʊn ˌnʌmbə", "Can I call you back?": "kən aɪ kɔːl ju bæk", "cause": "kɔːz", "solution": "səˈluːʃən", "obstacle": "ˈɒbstəkəl", "prediction": "prɪˈdɪkʃən", "Things may change.": "θɪŋz meɪ tʃeɪndʒ", "Where will we live in ten years?": "weə wɪl wi lɪv ɪn ten jɪəz", "listener": "ˈlɪsənə", "clarification": "ˌklærɪfɪˈkeɪʃən", "Let me put it another way.": "let mi pʊt ɪt əˈnʌðə weɪ", "artificial intelligence": "ˌɑːtɪˈfɪʃəl ɪnˈtelɪdʒəns", "algorithm": "ˈælɡərɪðəm", "The model makes mistakes.": "ðə ˈmɒdəl meɪks mɪˈsteɪks", "public transport": "ˌpʌblɪk ˈtrænspɔːt", "cycle lane": "ˈsaɪkəl leɪn", "local customs": "ˈləʊkəl ˈkʌstəmz", "language barrier": "ˈlæŋɡwɪdʒ ˌbæriə", "What is customary here?": "wɒt ɪz ˈkʌstəməri hɪə", "a local guide": "ə ˈləʊkəl ɡaɪd", "priority": "praɪˈɒrəti", "workload": "ˈwɜːkləʊd", "a realistic schedule": "ə ˌrɪəˈlɪstɪk ˈʃedjuːl", "Which task takes priority?": "wɪtʃ tɑːsk teɪks praɪˈɒrəti", "poverty": "ˈpɒvəti", "inequality": "ˌɪnɪˈkwɒləti", "access to housing": "ˈækses tə ˈhaʊzɪŋ", "the cost of living": "ðə kɒst əv ˈlɪvɪŋ", "sample bias": "ˈsɑːmpəl ˈbaɪəs", "control group": "kənˈtrəʊl ɡruːp", "data collection": "ˈdeɪtə kəˈlekʃən", "residence permit": "ˈrezɪdəns ˌpɜːmɪt", "integration": "ˌɪntɪˈɡreɪʃən", "cross-border movement": "ˌkrɒs ˈbɔːdə ˈmuːvmənt", "start-up capital": "ˈstɑːt ʌp ˈkæpɪtəl", "market demand": "ˈmɑːkɪt dɪˈmɑːnd", "a viable business model": "ə ˈvaɪəbəl ˈbɪznəs ˌmɒdəl", "customer acquisition": "ˈkʌstəmər ˌækwɪˈzɪʃən", "possible scenario": "ˈpɒsəbəl sɪˈnɑːriəʊ", "long-term planning": "ˌlɒŋ ˈtɜːm ˈplænɪŋ", "chain reaction": "ˌtʃeɪn riˈækʃən", "system resilience": "ˈsɪstəm rɪˈzɪliəns", "symbolic meaning": "sɪmˈbɒlɪk ˈmiːnɪŋ", "cultural context": "ˈkʌltʃərəl ˈkɒntekst", "historical background": "hɪˈstɒrɪkəl ˈbækɡraʊnd", "a shift in meaning": "ə ʃɪft ɪn ˈmiːnɪŋ"});
 /* GoEasy • Story studio. Uses the current profile, translations and audio engine. */
 const Studio24=(()=>{
 const labels={
@@ -14,8 +15,14 @@ const labels={
  ar:['قصص','النص','استمع أولاً','ماذا سمعت؟','القواعد','صحيح','خطأ','إلى النص','مراجعة الأخطاء']};
 const L=n=>(labels[state.base]||labels.en)[n],say=(en,ru,it)=>state.base==='ru'?ru:state.base==='it'?it:en;
 const sound=(s,c=state.target)=>typeof sounds24==='undefined'?'':sounds24[c]?.[s]||sounds24[c]?.[s.toLowerCase()]||'';
+function fullSound230(s,c){
+ const tokens=s.match(/[a-z]+(?:['’][a-z]+)*/gi)
+ if(!tokens||/[^a-z’'\s.,?!:;“”"-]/i.test(s))return ''
+ const parts=tokens.map(w=>sound(w,c))
+ return parts.every(Boolean)?parts.join(' '):''
+}
 function ipa(s,c=state.target){if(state.hideIPA225)return '';
- const p=(c==='hi'?translit225(s,c):c==='ar'?translit225(sound(s,c),c):sound(s,c))||(c==='en'?s.match(/[a-z]+(?:['’][a-z]+)*/gi)?.map(w=>sound(w,c)).filter(Boolean).join(' '):'');
+ const p=(c==='hi'?translit225(s,c):c==='ar'?translit225(sound(s,c),c):sound(s,c))||(c==='en'?fullSound230(s,c):'');
  return p?'<span class="ipa24" dir="auto">'+(['zh','ja','hi','ar'].includes(c)?esc(p):'/'+esc(p)+'/')+'</span>':''
 }
 const btn=(a,t,cl='secondary')=>'<button class="'+cl+'" onclick="Studio24.'+a+'">'+t+'</button>';
