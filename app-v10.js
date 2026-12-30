@@ -92,7 +92,7 @@ function archive225(){
 }
 function errorList225(){
  stopVoice()
- const cards=archive225().filter(i=>state.missed[key(i)]).sort((a,b)=>state.missed[key(b)]-state.missed[key(a)])
+ const cards=Review240.list('review')
  render('<section class="stack"><button class="ghost" onclick="home()">← '+l('back')+'</button><h2>'+ui225('errors')+'</h2>'+(cards.length?'<button class="primary" onclick="startReview()">'+l('review')+' →</button>'+cards.map((i,n)=>'<button class="card" onclick="listenError225('+n+')"><strong lang="'+state.target+'" dir="auto">🔊 '+esc(t(i))+'</strong><p dir="auto">'+esc(native(i))+'</p></button>').join(''):'<p>'+l('noReview')+'</p>')+'</section>','review')
  window.listenError225=n=>speak(t(cards[n]))
 }
@@ -153,6 +153,10 @@ function helper225(item){
  return lines.map(([title,msg])=>'<details class="note"><summary>'+esc(title)+'</summary><p dir="auto">'+esc(msg)+'</p></details>').join('')
 }
 let recognition225
+function abort240(){
+ const prev=recognition225;recognition225=null
+ try{prev?.abort()}catch{}
+}
 function speechFeedback235(el,item,heard,ok){
  const labels={
  en:['Heard','Add to review','Saved for review'],ru:['Распознано','На повторение','Добавлено на повторение'],it:['Riconosciuto','Da ripassare','Salvato per il ripasso'],fr:['Reconnu','À réviser','Ajouté aux révisions'],es:['Reconocido','Añadir al repaso','Guardado para repasar'],de:['Erkannt','Zur Wiederholung','Zum Wiederholen gespeichert'],pt:['Reconhecido','Adicionar à revisão','Salvo para revisão'],hi:['पहचाने गए शब्द','दोहराने के लिए जोड़ें','दोहराने के लिए जोड़ा गया'],ar:['النص المسموع','أضف للمراجعة','تمت الإضافة للمراجعة'],zh:['识别结果','加入复习','已加入复习'],ja:['認識結果','復習に追加','復習に追加しました']
@@ -160,6 +164,13 @@ function speechFeedback235(el,item,heard,ok){
  const line=document.createElement('span'),button=document.createElement('button')
  line.lang=lang(state.target)[3];line.dir='auto';line.textContent=heard
  el.replaceChildren((ok?'✓ ':'↻ ')+labels[0]+' · ',line)
+ if(!ok){
+  const example=document.createElement('button')
+  example.className='ghost full';example.lang=line.lang;example.dir='auto'
+  example.textContent='🐢 '+t(item)
+  example.onclick=()=>speakCurrent(true)
+  el.append(example)
+ }
  button.className='ghost full';button.textContent=labels[1]
  button.onclick=()=>{
   const k=key(item)
@@ -173,17 +184,21 @@ function speechFeedback235(el,item,heard,ok){
 function recognise225(){
  const Engine=window.SpeechRecognition||window.webkitSpeechRecognition
  if(!Engine||!confirm(ui225('consent')))return
- recognition225?.abort()
- const rec=recognition225=new Engine(),i=active.items[speakingIndex],el=$('voice-status')
- stopVoice();rec.lang=lang(state.target)[3];rec.maxAlternatives=3
+ if(recording?.state==='recording'||$('record')?.disabled)return
+ abort240()
+ const i=active.items[speakingIndex],el=$('voice-status')
+ let rec
+ try{rec=recognition225=new Engine()}catch{el.textContent=ui225('retry');return}
+ window.speechSynthesis?.cancel();$('audio')?.pause();rec.lang=lang(state.target)[3];rec.maxAlternatives=3
  rec.onresult=e=>{
-  const results=Array.from(e.results[0],r=>r.transcript)
+  const results=Array.from(e.results?.[0]||[],r=>r.transcript?.trim()).filter(Boolean)
+  if(!results.length){if(recognition225===rec&&el.isConnected)el.textContent=ui225('retry');return}
   const match=results.find(v=>answer225({kind:'dictation',item:i,answer:t(i)},v,-1))
   if(recognition225===rec&&el.isConnected)speechFeedback235(el,i,match||results[0],!!match)
  }
  rec.onerror=()=>{if(recognition225===rec&&el.isConnected)el.textContent=ui225('retry')}
- rec.onend=()=>{if(recognition225===rec)recognition225=null}
- try{el.textContent='🎙 …';rec.start()}catch{el.textContent=ui225('retry')}
+ rec.onend=()=>{if(recognition225===rec){recognition225=null;if(el.isConnected&&el.textContent==='🎙 …')el.textContent=ui225('retry')}}
+ try{el.textContent='🎙 …';rec.start()}catch{abort240();el.textContent=ui225('retry')}
 }
 function enhance225(){
  const pairButton=app.querySelector('[onclick="startMatch()"]')
@@ -192,7 +207,7 @@ function enhance225(){
   pairButton.innerHTML='<span>🎧</span><strong>'+esc(l('hear'))+'</strong><span>›</span>'
  }
  loadAssets225(state.target);loadAssets225(state.base);if(state.target==="en"&&["basics","alphabet","alpha","basicquiz"].includes(page))loadAssets225("letter");
- if(recognition225){recognition225.abort();recognition225=null}
+ abort240()
  const add=(parent,html)=>parent?.insertAdjacentHTML('beforeend',html)
  if(page==='home'){
   add(app.querySelector('.dash-heading'),'<button class="ghost" onclick="search225()">🔍 '+ui225('search')+'</button>')
@@ -238,7 +253,13 @@ function shell(title,index,total,content){return '<div class="lesson-shell stack
 function speak(str,code=state.target,slow=false){if(!('speechSynthesis' in window)){toast(l('noSpeech'));return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(str);u.lang=lang(code)[3];u.rate=slow?.72:.90;const voices=speechSynthesis.getVoices();const v=voices.find(x=>x.lang.toLowerCase()===u.lang.toLowerCase())||voices.find(x=>x.lang.toLowerCase().startsWith(code));if(v)u.voice=v;u.onerror=()=>toast(l('voiceMissing'));speechSynthesis.speak(u)}
 function toast(str){const el=document.createElement('div');el.className='notice';el.style.cssText='position:fixed;bottom:95px;left:12px;right:12px;max-width:600px;margin:auto;z-index:9;box-shadow:0 5px 20px #0002';el.textContent=str;document.body.appendChild(el);setTimeout(()=>el.remove(),4000)}
 function currentItem(){return page==='study'?studyDeck[studyIndex]:page==='speaking'?active.items[speakingIndex]:questions[qi]?.item}
-function speakCurrent(slow=false,base=false){const i=currentItem();if(i)speak(base?native(i):t(i),base?state.base:state.target,slow)}
+function speakCurrent(slow=false,base=false){
+ if(page==='speaking'){
+  if($('record')?.disabled)return
+  if(recognition225){abort240();$('voice-status').textContent=l('recordInfo')}
+  $('audio')?.pause()
+ }
+ const i=currentItem();if(i)speak(base?native(i):t(i),base?state.base:state.target,slow)}
 function startStudy(){studyIndex=0;showStudy()}
 function showStudy(){const item=studyDeck[studyIndex];render(shell(l('study'),studyIndex+1,studyDeck.length,'<div class="card learn-card stack"><div class="art interactive-art" role="button" tabindex="0" onclick="speakCurrent();this.classList.remove(\'art-pop\');void this.offsetWidth;this.classList.add(\'art-pop\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.click()}" aria-label="'+esc(l('listen')+': '+native(item))+'">'+cardIllustration(item)+'<span class="sound-hint">♪</span></div><div class="phrase" dir="auto">'+esc(t(item))+'</div><div class="translation" dir="auto">'+esc(native(item))+'</div><div class="row" style="justify-content:center"><button class="secondary" onclick="speakCurrent()">🔊 '+l('listen')+'</button><button class="ghost" onclick="speakCurrent(true)">🐢 '+l('listenSlow')+'</button><button class="ghost" onclick="speakCurrent(false,true)">🔊 '+lang(state.base)[2]+'</button></div></div><div class="row"><button class="ghost" '+(studyIndex===0?'disabled':'')+' onclick="studyIndex--;showStudy()">‹ '+l('prev')+'</button><button class="primary" onclick="learnNext(true)">'+l('remember')+' →</button></div><button class="ghost full" onclick="learnNext(false)">'+l('again')+'</button>'),'study')}
 function learnNext(known){const i=studyDeck[studyIndex];mark(i);state.studySeen[key(i)]=true;save();scheduleMemory(i,known);if(!known)miss(i);else{xp(2);playSound('correct')};if(++studyIndex<studyDeck.length){showStudy();return}if(active.items.every(x=>state.studySeen[key(x)]))done('study');finishScreen('study',studyDeck.length)}
@@ -341,7 +362,7 @@ function checkAnswer(value,j=-1){
  locked=true
  const q=questions[qi],ok=answer225(q,value,j)
  if(!q.retry225){
-  state.answers++;mark(q.item);scheduleMemory(q.item,ok)
+  state.answers++;mark(q.item);scheduleMemory(q.item,ok);if(practiceMode==='memory')Review240.sync(q.item,ok)
   if(practiceMode==='practice')state.practiceSeen[key(q.item)]=true
   if(ok){state.correct++;score++;xp(5)}
   else{miss(q.item);if(practiceMode==='review')reviewFailed.add(q.item.id)}
@@ -399,7 +420,7 @@ function readingNext(){if(!readingDone)return;if(++readingIdx===readingItems.len
 function stopVoice(){if(recording&&recording.state==='recording'){recording.onstop=null;recording.stop()}if(mediaStream){mediaStream.getTracks().forEach(x=>x.stop());mediaStream=null}if(voiceURL){URL.revokeObjectURL(voiceURL);voiceURL=null}recording=null;if(window.speechSynthesis)window.speechSynthesis.cancel()}
 function startSpeaking(){speakingIndex=0;showSpeaking()}
 function showSpeaking(){stopVoice();const i=active.items[speakingIndex];render(shell(l('speaking'),speakingIndex+1,active.items.length,'<div class="card learn-card stack"><div class="art">'+i.icon+'</div><h2>'+(active.discussion?pathText('answerOut'):l('speakPrompt'))+'</h2><div class="phrase" dir="auto">'+esc(t(i))+'</div><div class="translation" dir="auto">'+esc(native(i))+'</div><div class="row"><button class="secondary" onclick="speakCurrent()">🔊 '+l('listen')+'</button><button class="ghost" onclick="speakCurrent(true)">🐢 '+l('listenSlow')+'</button></div></div><div class="card stack"><div class="voice"><button class="secondary" id="record" onclick="recordVoice()">🎙️ '+l('record')+'</button><button class="ghost" id="stop" onclick="endRecording()" disabled>■ '+l('stop')+'</button></div><div id="voice-status" aria-live="polite" class="note">'+l('recordInfo')+'</div><audio id="audio" controls class="hidden"></audio><p class="note">'+l('playback')+'</p></div><button class="primary full" id="speaknext" onclick="speakNext()">'+(active.discussion?pathText('answered'):l('self'))+' →</button>'),'speaking')}
-async function recordVoice(){if(recording&&recording.state==='recording')return;const idx=speakingIndex;try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error('unavailable');if(window.speechSynthesis)speechSynthesis.cancel();$('record').disabled=true;const stream=await navigator.mediaDevices.getUserMedia({audio:true});if(page!=='speaking'||idx!==speakingIndex){stream.getTracks().forEach(x=>x.stop());return}mediaStream=stream;let chunks=[];recording=new MediaRecorder(stream);recording.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recording.onstop=()=>{stream.getTracks().forEach(x=>x.stop());mediaStream=null;if(page!=='speaking'||idx!==speakingIndex)return;if(voiceURL)URL.revokeObjectURL(voiceURL);voiceURL=URL.createObjectURL(new Blob(chunks,{type:recording.mimeType||'audio/webm'}));$('audio').src=voiceURL;$('audio').classList.remove('hidden');$('voice-status').textContent=l('recorded');$('record').disabled=false;$('stop').disabled=true;$('speaknext').disabled=false};recording.start();$('stop').disabled=false;$('speaknext').disabled=true;$('voice-status').innerHTML='<span class="record-dot">●</span> '+l('record');}catch(e){if(mediaStream){mediaStream.getTracks().forEach(x=>x.stop());mediaStream=null}if($('voice-status'))$('voice-status').textContent=l('micError');if($('record'))$('record').disabled=false;}}
+async function recordVoice(){if(recording&&recording.state==='recording')return;abort240();const idx=speakingIndex,source=$('record');try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error('unavailable');if(window.speechSynthesis)speechSynthesis.cancel();$('record').disabled=true;const stream=await navigator.mediaDevices.getUserMedia({audio:true});if(page!=='speaking'||idx!==speakingIndex||source!==$('record')){stream.getTracks().forEach(x=>x.stop());return}mediaStream=stream;let chunks=[];recording=new MediaRecorder(stream);recording.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recording.onstop=()=>{stream.getTracks().forEach(x=>x.stop());mediaStream=null;if(page!=='speaking'||idx!==speakingIndex)return;if(voiceURL)URL.revokeObjectURL(voiceURL);voiceURL=URL.createObjectURL(new Blob(chunks,{type:recording.mimeType||'audio/webm'}));$('audio').src=voiceURL;$('audio').classList.remove('hidden');$('voice-status').textContent=l('recorded');$('record').disabled=false;$('stop').disabled=true;$('speaknext').disabled=false};recording.start();$('stop').disabled=false;$('speaknext').disabled=true;$('voice-status').innerHTML='<span class="record-dot">●</span> '+l('record');}catch(e){if(source!==$('record'))return;if(mediaStream){mediaStream.getTracks().forEach(x=>x.stop());mediaStream=null}if($('voice-status'))$('voice-status').textContent=l('micError');if($('record'))$('record').disabled=false;}}
 function endRecording(){if(recording?.state==='recording')recording.stop()}
 function speakNext(){mark(active.items[speakingIndex]);xp(2);if(++speakingIndex<active.items.length){showSpeaking();return}stopVoice();done('speaking');finishScreen('speaking',active.items.length)}
 function allItems(){return COURSE.flatMap(c=>c.items)}
@@ -445,8 +466,8 @@ function showLessonDetail(){stopVoice();if(!active)return;const stats=state.done
 function allItems(){return availableCourse().flatMap(c=>c.items)}
 function questionSet(items){const qs=baseQuestionSet(items);items.forEach((i,j)=>{if(j%2===0)qs.push({kind:'dictation',item:i,answer:t(i)});const specific=items.filter(x=>x.icon===i.icon).length===1;if((illustrationIndex(i)!==undefined&&['jacket','scarf','trainers','wallet','shopping trolley','fitting room','receipt'].includes(i.text.en.toLowerCase()))||(specific&&i.icon&&j%2===0&&wordsOf(t(i,'en'),'en').length<=2&&!/[.!?]/.test(t(i,'en'))&&['A1','A2'].includes(active?.level||levelFilter)))qs.push({kind:'picture',item:i,opts:choices(items,i,state.target),answer:t(i)})});return shuffle(qs)}
 function startCheckpoint(){const group=levelTopics().slice(unitPage*TOPICS_PER_PAGE,(unitPage+1)*TOPICS_PER_PAGE);if(!group.length)return;active=null;checkpointKey=state.target+':'+levelFilter+':'+group.map(c=>c.id).join(',');const pool=group.flatMap(c=>shuffle(c.items).slice(0,2));questions=pool.flatMap(i=>{const kinds=questionSet(pool).filter(q=>q.item===i);return shuffle(kinds).slice(0,1)});practiceMode='checkpoint';qi=score=0;showQuestion()}
-function startReview(){stopVoice();const items=shuffle(archive225().filter(i=>state.missed[key(i)])).slice(0,5);if(!items.length){render('<div class="lesson-shell card stack empty"><h2>Pulse Replay</h2><p>'+l('noReview')+'</p><button class="primary" onclick="home()">'+l('menu')+'</button></div>','review');return}active=null;reviewFailed=new Set();const pool=items.length>3?items:[...items,...allItems().filter(x=>!items.includes(x)).slice(0,4-items.length)];const bank=questionSet(pool);questions=shuffle(items.flatMap(i=>shuffle(bank.filter(q=>q.item===i)).slice(0,2)));practiceMode='review';qi=score=0;showQuestion()}
-function nextQuestion(){if(!locked)return;if(++qi<questions.length){showQuestion();return}if(practiceMode==='checkpoint'){let result=Math.round(score/questions.length*100);const best=state.checkpoints[checkpointKey]||0;if(result>=80&&best<80)xp(30);state.checkpoints[checkpointKey]=Math.max(best,result);save()}else if(practiceMode==='review'){for(const q of questions)if(!reviewFailed.has(q.item.id))clearMiss(q.item)}else if(practiceMode==='practice'&&active?.items.every(i=>state.practiceSeen[key(i)]))done('practice');finishScreen(practiceMode,score,questions.length)}
+function startReview(){stopVoice();const items=Review240.list('review',5);if(!items.length){render('<div class="lesson-shell card stack empty"><h2>Pulse Replay</h2><p>'+l('noReview')+'</p><button class="primary" onclick="home()">'+l('menu')+'</button></div>','review');return}active=null;reviewFailed=new Set();const pool=items.length>3?items:[...items,...allItems().filter(x=>!items.includes(x)).slice(0,4-items.length)];const bank=questionSet(pool);questions=Review240.rounds(items,bank);practiceMode='review';qi=score=0;showQuestion()}
+function nextQuestion(){if(!locked)return;if(++qi<questions.length){showQuestion();return}if(practiceMode==='checkpoint'){let result=Math.round(score/questions.length*100);const best=state.checkpoints[checkpointKey]||0;if(result>=80&&best<80)xp(30);state.checkpoints[checkpointKey]=Math.max(best,result);save()}else if(practiceMode==='review'){Review240.finish(questions,reviewFailed)}else if(practiceMode==='practice'&&active?.items.every(i=>state.practiceSeen[key(i)]))done('practice');finishScreen(practiceMode,score,questions.length)}
 
 /* Pulse companion & wardrobe. Everything stays on this device. */
 const PULSE_AVATARS=[
@@ -662,9 +683,9 @@ function scheduleMemory(i,ok){if(!i)return;const k=key(i),old=state.memory[k],no
  const step=ok?Math.min((old?.step??-1)+1,MEMORY_INTERVALS.length-1): -1;
  state.memory[k]={step,due:ok?now+MEMORY_INTERVALS[step]*86400000:now};save()
 }
-function dueCards(){const now=Date.now();return archive225().filter(i=>state.memory[key(i)]?.due<=now)}
+function dueCards(){return Review240.list('memory')}
 function showMemory(){stopVoice();active=null;const due=dueCards(),total=allItems().filter(i=>state.memory[key(i)]).length;render('<div class="lesson-shell card stack result-center memory-garden"><button class="ghost" onclick="home()">← '+l('back')+'</button><div class="garden-art">🌱 '+avatarArt(state.avatar,state.gear,'big')+' 🌿</div><h1>'+pathText('due')+'</h1><p class="stat">'+due.length+'</p><p>'+pathText('dueNow')+'</p>'+(due.length?'<button class="primary full" onclick="startMemory()">'+l('review')+' →</button>':'<p class="muted">'+pathText('notDue')+'</p>')+'</div>','memory')}
-function startMemory(){const items=dueCards().slice(0,10);if(!items.length){showMemory();return}active=null;const pool=[...items,...allItems().filter(i=>!items.includes(i)).slice(0,Math.max(0,4-items.length))];questions=items.map((i,j)=>j%2?{kind:'reverse',item:i,opts:choices(pool,i,state.target),answer:t(i)}:{kind:'listen',item:i,opts:choices(pool,i,state.base),answer:native(i)});practiceMode='memory';qi=score=0;showQuestion()}
+function startMemory(){const items=Review240.list('memory',10);if(!items.length){showMemory();return}active=null;const pool=[...items,...allItems().filter(i=>!items.includes(i)).slice(0,Math.max(0,4-items.length))];questions=items.map((i,j)=>j%2?{kind:'reverse',item:i,opts:choices(pool,i,state.target),answer:t(i)}:{kind:'listen',item:i,opts:choices(pool,i,state.base),answer:native(i)});practiceMode='memory';qi=score=0;showQuestion()}
 /* Hand-written dialogue prompts and non-competing replies selected from the lesson. */
 const DIALOGUES={
  greetings:[
