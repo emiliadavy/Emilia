@@ -1,0 +1,75 @@
+/* One screen at a time */
+#app:not(:has(.welcome-screen)){padding-block:7px!important}
+body:has(#nav.hidden) #app:not(:has(.welcome-screen)){padding-bottom:max(6px,var(--home218))!important}
+body #app{font-size:18px}
+body #app :is(p,button,select,input,label,.small,.muted,.tag,.note,.course-pair,.feedback,.pill,.ipa24,.v24,.translation,.readtext,.prompt24,#reply24){font-size:18px!important;line-height:1.26!important}
+body #app :is(h1,.topic-head h1){font-size:25px!important}
+body #app h2{font-size:22px!important}
+body #app :is(h3,.course-row h3,.level strong,.s24 #options24 button,.choice,.between strong,.stage-card strong){font-size:19px!important;line-height:1.2!important}
+body #app :is(.stack,.dashboard-v9,.course-list,.path-rows,.stage-grid,.scope-row){gap:7px}
+body #app :is(.primary,.secondary,.ghost,.quick,.level,.stage-card){min-height:44px;padding:8px 10px}
+body #app :is(.card,.lesson-shell .card){padding:10px}
+body #app :is(.course-row.topic,.path-row.topic){grid-template-columns:48px minmax(0,1fr) 12px;min-height:56px;padding:5px 8px}
+body #app :is(.course-row,.topic-head) .tile-art{width:46px!important;height:46px!important;font-size:30px!important}
+body #app .stage-grid{display:grid;grid-template-columns:1fr}
+body #app .stage-grid .stage-card{display:flex;align-items:center;gap:14px;min-height:55px}
+body #app .stage-card>span:first-child{font-size:26px!important}
+body #app .scope-row{display:flex;flex-wrap:wrap}
+body #app .scope-row button{flex:1 1 auto;padding-inline:5px;white-space:nowrap!important;font-size:17px!important}
+body #app .basic-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+body #app .basic-tile{padding:7px 3px;min-height:68px}
+body #app .basic-tile strong{font-size:21px!important}
+body #app .basic-tile span{font-size:17px!important}
+body #app .course-pager button{min-height:40px;padding:0 12px;font-size:26px!important}
+body #app .s24 .tag{font-size:17px!important;max-width:65%}
+body #app .s24 .between{gap:4px;flex-wrap:nowrap}
+body #app .s24 .between>.ghost{flex:none}
+body #app .s24:has(.reader219){height:100%;display:flex;flex-direction:column;min-height:0}
+body #app .reader219{display:flex;flex-direction:column;gap:9px;min-height:0;flex:1;position:relative}
+body #app .tabs219,body #app .listen219,body #app .wordActions219,#paging219{display:flex;align-items:center;justify-content:space-between;gap:5px}
+body #app .tabs219 button,body #app .listen219 button,body #app .wordActions219 button{flex:1 1 auto;padding-inline:7px;font-size:17px!important}
+body #app .listen219 button{padding-inline:6px}
+body #app .tabs219{padding:4px;border-radius:17px;background:#22263f}
+body #app .tabs219 button{background:transparent;color:#d4d8f6;border:0}
+body #app .reader219 .tabs219 button:first-child,body #app .deck219 .tabs219 button:nth-child(2){background:#514691;color:#fff}
+#page219{flex:1 1 0;min-height:0;padding:13px;border-radius:19px;background:#21263e;text-align:start;overflow-wrap:anywhere;line-height:1.55;font-size:20px;box-shadow:inset 0 0 0 1px #414769}
+body #app #page219 .token24{display:inline!important;font:inherit!important;vertical-align:baseline;line-height:inherit!important}
+#paging219 button{min-width:58px}
+body #app #paging219 button{font-size:26px!important;padding-block:0}
+body #app .reader219 #hint24{position:absolute;bottom:54px;left:8px;right:8px;box-shadow:0 6px 26px #0008;z-index:4}
+#hint24:empty{display:none!important}
+body #app .deck219{display:grid;gap:10px;grid-template-columns:100%}
+body #app .deck219 .learn-card{gap:12px;padding:16px}
+body #app .deck219 .wordImage219{display:grid;place-items:center;min-height:88px;height:clamp(94px,18dvh,165px);font-size:72px!important;width:100%;border:0}
+body #app .deck219 .translation{font-size:21px!important}
+body #app .deck219 .phrase{font-size:26px!important}
+body #app .deck219 .card-photo{height:min(15vh,130px)!important;width:min(15vh,130px)!important}
+body #app .s24 #options24 button{padding:10px}
+body #app .s24 .prompt24{font-size:19px!important;line-height:1.37!important}
+body #app .s24 .prompt24:empty{display:none}
+body #app .s24 .controls24 button{padding:7px;font-size:17px!important}
+body #app .level-caption:empty{display:none}
+body #app .welcome-screen h1{font-size:29px!important}
+@media(max-height:760px){
+ body #app .deck219 .learn-card,body #app .deck219,body #app .lesson-shell{gap:5px}
+ body #app .deck219 .wordImage219{font-size:54px!important;min-height:66px;height:74px}
+ body #app .deck219 .card-photo{width:68px!important;height:68px!important}
+ body #app .art.interactive-art{min-height:78px;font-size:60px!important}
+ body #app .lesson-shell .art .card-photo{width:80px!important;height:80px!important}
+ body #app .deck219 .learn-card{padding:8px}
+ body #app .deck219 .phrase{font-size:22px!important}
+ body #app .s24 .between>.ghost{padding-inline:5px}
+ body #app .dash-heading .course-pair,body #app .lesson-shell .pulse-coach,body #app .foundation-top small{display:none}
+ body #app .course-row.topic{min-height:46px;grid-template-columns:36px minmax(0,1fr) 10px}
+ body #app .course-row .tile-art{width:35px!important;height:35px!important;font-size:24px!important}
+ body #app .dashboard-v9{gap:4px}
+ body #app .course-row h3{font-size:17px!important}
+}
+#flip219:not([hidden]){position:fixed;z-index:15;display:flex;align-items:center;justify-content:center;gap:20px;height:50px;background:#fff;color:#342555;font-size:17px}
+#flip219 button{width:72px;height:44px;padding:0;font-size:26px}
+#flip219 button:disabled{opacity:.35}
+html body #app.paged219{overflow-y:hidden!important;scroll-behavior:auto!important;clip-path:inset(0 0 52px)}
+html body #app.paged219::after{content:'';display:block;min-height:56px;flex-shrink:0}
+body #app .vocab-self small{display:none}
+body #app #wordList{gap:5px}
+body #app #wordList .card{padding:5px 8px}
