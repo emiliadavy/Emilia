@@ -10,6 +10,8 @@ const app=$('app'), nav=$('nav');
 function readState(){try{return JSON.parse(localStorage.getItem('goeasy3')||'{}')}catch{return {}}}
 const initial225=(navigator.languages||[navigator.language]).map(s=>s.split('-')[0]).find(s=>LANGS.some(l=>l[0]===s)||s==='ja')||'en'
 const state={base:initial225,target:'en',level:'A1',configured:false,xp:0,days:{},done:{},known:{},missed:{},answers:0,correct:0,...readState()};
+if(state.manualBase229===undefined)state.manualBase229=!!state.configured;
+if(!state.manualBase229&&(!state.configured||initial225!==state.target))state.base=initial225;
 if(!UI[state.base])state.base='ru';if(state.target===state.base || !LANGS.some(l=>l[0]===state.target))state.target=state.base==='en'?'it':'en';
 let page='home',active=null,studyIndex=0,questions=[],qi=0,score=0,locked=false,matching=null,recording=null,voiceURL=null,mediaStream=null,speakingIndex=0,previousPage='home',levelFilter=state.level,readReveal=false,readAnswered=false,practiceMode='practice';
 const l=key=>UI[state.base][key]||UI.en[key]||key;
@@ -201,7 +203,7 @@ function headline(title,subtitle=''){return '<div class="stack" style="gap:8px">
 function goTop(){app.scrollTop=0;window.scrollTo({top:0,behavior:'instant'})}
 function languageChoice(kind){const source=kind==='base',selected=source?state.base:state.target;return '<select class="lang-select course-select" aria-label="'+l(kind)+'" onchange="'+(source?'setBase':'setTarget')+'(this.value)">'+LANGS.filter(a=>source||a[0]!==state.base).map(a=>'<option value="'+a[0]+'" '+(a[0]===selected?'selected':'')+'>'+a[2]+' '+esc(displayLang(a[0]))+'</option>').join('')+'</select>'}
 function showSettings(){stopVoice();render('<div class="stack course-setup">'+headline(l(state.configured?'settings':'onboarding'),l('settingsIntro'))+'<div class="card stack"><h2>'+l('base')+'</h2>'+languageChoice('base')+'<h2>'+l('target')+'</h2>'+languageChoice('target')+'</div><div class="card stack"><h2>'+l('level')+'</h2>'+levelButtons('setLevel')+'</div><button class="primary full" onclick="begin()">'+l('start')+'</button><button class="ghost full" onclick="showAudioSettings()">♫ '+lex('Voice & sound','Voce e suoni','Голос и звуки')+'</button><button class="ghost full" onclick="showAvatar()">'+tr('Choose your avatar','Scegli il tuo avatar','Выбрать персонажа')+'</button></div>','settings')}
-function setBase(c){state.base=c;if(state.target===c)state.target=c==='en'?'it':'en';save();showSettings()}
+function setBase(c){state.manualBase229=true;state.base=c;if(state.target===c)state.target=c==='en'?'it':'en';save();showSettings()}
 function setTarget(c){if(c!==state.base){state.target=c;save();showSettings()}}
 function setLevel(c){state.level=c;levelFilter=c;save();showSettings()}
 function begin(){state.configured=true;levelFilter=state.level;save();home()}
@@ -455,7 +457,7 @@ const LANG_LABELS={
  ru:{en:'Английский',it:'Итальянский',ru:'Русский',es:'Испанский',fr:'Французский',de:'Немецкий',pt:'Португальский',zh:'Китайский (мандаринский)',ar:'Арабский',hi:'Хинди'}
 };
 function displayLang(id){return EXTRA_LANG_NAMES[state.base]?.[LANGS.findIndex(a=>a[0]===id)]||LANG_LABELS[state.base]?.[id]||LANG_LABELS.en[id]||lang(id)?.[1]||id}
-function setWelcomeLanguage(id){if(!UI[id])return;state.base=id;if(state.target===id)state.target=id==='en'?'it':'en';save();showWelcome()}
+function setWelcomeLanguage(id){const auto=id==='auto';if(auto)id=initial225;if(!UI[id])return;state.manualBase229=!auto;state.base=id;if(state.target===id)state.target=id==='en'?'it':'en';save();showWelcome()}
 function welcomeContinue(){if(state.configured)home();else showSettings()}
 function showWelcome(){
  stopVoice();active=null;
@@ -463,8 +465,12 @@ function showWelcome(){
  const world=flags.map((id,j)=>'<span style="left:'+(50+44*Math.sin(j*2*Math.PI/flags.length))+'%;top:'+(50-44*Math.cos(j*2*Math.PI/flags.length))+'%" class="orbit-flag flag-'+j+'" aria-hidden="true">'+lang(id)[2]+'</span>').join('');
  const copy=tr('One world. Many voices.','Un mondo. Tante voci.','Один мир. Множество голосов.');
  const subtitle=tr('Learn a language, open up a world.','Impara una lingua, apri un mondo.','Учи язык. Открывай мир.');
- const saved=state.configured?'<button type="button" class="welcome-course" onclick="showSettings()"><span>'+lang(state.target)[2]+'</span><strong>'+esc(displayLang(state.target))+' '+esc(state.level)+'</strong><span aria-hidden="true">⌄</span></button>':'';
- render('<section class="welcome-screen"><div class="welcome-language" aria-label="'+esc(tr('Interface language','Lingua dell’interfaccia','Язык интерфейса'))+'"><select class="welcome-select" aria-label="'+esc(tr('Interface language','Lingua dell’interfaccia','Язык интерфейса'))+'" onchange="setWelcomeLanguage(this.value)">'+LANGS.map(a=>'<option value="'+a[0]+'" '+(a[0]===state.base?'selected':'')+'>'+a[2]+' '+esc(a[1])+'</option>').join('')+'</select>'+'</div><div class="welcome-core"><div class="welcome-orbit"><div class="orbit-ring ring-one"></div><div class="orbit-ring ring-two"></div><div class="orbit-ring ring-three"></div><div class="welcome-glow"></div><img class="welcome-pulse" src="./pulse-icon-512.png" alt="Pulse" width="512" height="512"><div class="orbit26" aria-hidden="true">'+world+'</div><div class="glints26" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✦</i></div></div><div class="welcome-brand"><span>Go<span class="welcome-accent">Easy</span><sup>✦</sup></span><small>LANGUAGES</small></div><h1>'+esc(copy)+'</h1><p class="welcome-subtitle">'+esc(subtitle)+'</p></div><div class="welcome-actions">'+saved+'<button class="primary welcome-cta" onclick="welcomeContinue()">'+esc(state.configured?l('continue'):l('start'))+' <span>→</span></button></div></section>','welcome')
+ const [speak,learn,device]=({
+ ru:['Я говорю','Учу','Язык устройства'],en:['I speak','Learning','Device language'],it:['Parlo','Studio','Lingua del dispositivo'],fr:['Je parle','J’apprends','Langue de l’appareil'],es:['Hablo','Aprendo','Idioma del dispositivo'],de:['Ich spreche','Ich lerne','Gerätesprache'],pt:['Falo','Aprendo','Idioma do dispositivo'],hi:['मेरी भाषा','सीख रहा/रही हूँ','डिवाइस की भाषा'],zh:['我的语言','正在学','设备语言'],ja:['母語','学習中','端末の言語'],ar:['أتحدث','أتعلم','لغة الجهاز']
+ })[state.base]
+ const saved='<button type="button" class="welcome-course" onclick="showSettings()"><span class="role229">'+learn+'</span><strong>'+lang(state.target)[2]+' '+esc(displayLang(state.target))+' '+esc(state.level)+'</strong><span aria-hidden="true">⌄</span></button>'
+ const picker='<label class="welcome-language"><span class="role229">'+speak+'</span><select class="welcome-select" aria-label="'+speak+'" onchange="setWelcomeLanguage(this.value)"><option value="auto">'+device+' · '+esc(lang(initial225)?.[1]||initial225)+'</option>'+LANGS.map(a=>'<option value="'+a[0]+'" '+(a[0]===state.base?'selected':'')+'>'+a[2]+' '+esc(a[1])+'</option>').join('')+'</select></label>'
+ render('<section class="welcome-screen"><div class="welcome-core"><div class="welcome-orbit"><div class="orbit-ring ring-one"></div><div class="orbit-ring ring-two"></div><div class="orbit-ring ring-three"></div><div class="welcome-glow"></div><img class="welcome-pulse" src="./pulse-icon-512.png" alt="Pulse" width="512" height="512"><div class="orbit26" aria-hidden="true">'+world+'</div><div class="glints26" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✦</i></div></div><div class="welcome-brand"><span>Go<span class="welcome-accent">Easy</span><sup>✦</sup></span><small>LANGUAGES</small></div><h1>'+esc(copy)+'</h1><p class="welcome-subtitle">'+esc(subtitle)+'</p></div><div class="welcome-actions">'+picker+saved+'<button class="primary welcome-cta" onclick="welcomeContinue()">'+esc(state.configured?l('continue'):l('start'))+' <span>→</span></button></div></section>','welcome')
 }
 
 /* Short sessions, independent vocabulary review and foundations. */
