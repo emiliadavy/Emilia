@@ -140,7 +140,7 @@ function helper225(item){
  const k=key225(item.text.en),target=state.target
  const politeness={hi:'आप कैसे हैं? / तुम कैसे हो?',it:'Come sta? / Come stai?',es:'¿Cómo está usted? / ¿Cómo estás?',de:'Wie geht es Ihnen? / Wie geht es dir?',fr:'Comment allez-vous ? / Comment vas-tu ?',ru:'Как у вас дела? / Как у тебя дела?',ja:'お元気ですか？ / 元気？',zh:'您好吗？ / 你好吗？',pt:'Como o senhor está? / Como você está?',ar:'كيف حال حضرتك؟ / كيف حالك؟',en:'How are you? / How’s it going?'}
  const lines=[]
- const pair=polite232[k]?.[target]
+ const pair=address238(k,target)
  if(pair)lines.push([ui225('register'),pair.join(' / ')])
  else if(k==='how are you')lines.push([ui225('register'),politeness[target]])
  const everyday={'i am fine':'I’m good.',"i'm fine, thank you":'Pretty good, thanks!',"you're welcome":'No problem!',"nice to meet you":'Nice meeting you!','good morning':'Morning!','see you tomorrow':'See you tomorrow!'}
@@ -275,7 +275,7 @@ function equivalents230(item,code,answer){
  const forms=code==='hi'?femaleHi225:feminine225[code]
  const values=new Set([answer,...(variants230.get(item)?.[code]||[])])
  if(item?.text?.en&&code===state.target&&state.base==='en'){
-  for(const x of polite232[key225(item.text.en)]?.[code]||[])values.add(x)
+  for(const x of address238(key225(item.text.en),code)||[])values.add(x)
  }
  if(forms)for(const [a,b] of Object.entries(forms))if(values.has(a)||values.has(b)){values.add(a);values.add(b)}
  return [...values]
