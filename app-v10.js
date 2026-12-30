@@ -218,7 +218,7 @@ function enhance225(){
  })
 }
 
-function render(html,p){page=p;app.innerHTML=html;header();if(window.ready225)enhance225();app.scrollTop=0;window.scrollTo({top:0,behavior:'instant'})}
+function render(html,p){page=p;app.innerHTML=html;header();if(window.ready225)enhance225();window.Course236?.decorate();app.scrollTop=0;window.scrollTo({top:0,behavior:'instant'})}
 function headline(title,subtitle=''){return '<div class="stack" style="gap:8px"><h1>'+title+'</h1>'+(subtitle?'<p class="muted">'+subtitle+'</p>':'')+'</div>'}
 function goTop(){app.scrollTop=0;window.scrollTo({top:0,behavior:'instant'})}
 function languageChoice(kind){const source=kind==='base',selected=source?state.base:state.target;return '<select class="lang-select course-select" aria-label="'+l(kind)+'" onchange="'+(source?'setBase':'setTarget')+'(this.value)">'+LANGS.filter(a=>source||a[0]!==state.base).map(a=>'<option value="'+a[0]+'" '+(a[0]===selected?'selected':'')+'>'+a[2]+' '+esc(displayLang(a[0]))+'</option>').join('')+'</select>'}
@@ -646,7 +646,7 @@ function openPathGroup(id,gid){const c=findTopic(id),g=c&&pathGroups(c).find(x=>
  if(g.type==='dialogue'){startDialogue(c);return}
  const items=shuffle(c.items).slice(0,10),pool=c.items,bank=questionSet(pool);
  practiceMode=g.type==='listening'?'pathlisten':'pathmaster';
- questions=g.type==='listening'?items.map(i=>({kind:'listen',item:i,opts:choices(pool,i,state.base),answer:native(i)})):items.map(i=>bank.find(q=>q.item===i&&['reverse','cloze','type','order','dictation'].includes(q.kind))||bank.find(q=>q.item===i));
+ questions=g.type==='listening'?items.map(i=>({kind:'listen',item:i,opts:choices(pool,i,state.base),answer:native(i)})):items.map(i=>bank.find(q=>q.item===i&&['reverse','cloze','type','order','dictation'].includes(q.kind))||bank.find(q=>q.item===i)||{kind:'translate',item:i,opts:choices(pool,i,state.base),answer:native(i)});
  qi=score=0;showQuestion()
 }
 function previewTopic(id){const c=findTopic(id);if(!c)return;active={...c,id:c.id+'~preview',parentId:c.id,groupId:'preview'};practiceMode='preview';questions=shuffle(c.items).slice(0,4).map(i=>({kind:'translate',item:i,opts:choices(c.items,i,state.base),answer:native(i)}));qi=score=0;showQuestion()}

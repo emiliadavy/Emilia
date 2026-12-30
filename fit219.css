@@ -173,3 +173,14 @@ body .finder235 button,body .finder235 input{min-height:44px;font-size:18px;whit
 body .finder235 .between button{min-width:60px}
 body #app .resume235{white-space:normal;line-height:1.2}
 @media (prefers-reduced-motion: reduce){html body *,html body *::before,html body *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+#app .locked236{position:relative}
+#app .locked236:after{content:"🔒";position:absolute;inset-inline-end:0;top:-4px;font-size:12px}
+#app .closed236{border-style:dashed}
+#app .placement236{gap:8px;align-content:start;overflow-wrap:anywhere}
+#app .placement236 .prompt236{font-size:clamp(18px,2.4dvh,23px);line-height:1.35;font-weight:700}
+#app .placement236 .choice{height:auto;min-height:44px;white-space:normal;line-height:1.22;padding:9px}
+#app .placement236 p{margin:0;line-height:1.35}
+#app .test236,#app .final236{min-height:44px;padding:6px 9px;width:100%;font-size:17px}
+html body #app .welcome-screen{padding-bottom:max(12px,calc(var(--home218) + 4px))!important}
+#app .placement236 select{max-width:100%;width:100%;min-height:44px}

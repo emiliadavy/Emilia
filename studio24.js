@@ -308,7 +308,7 @@ function collection234(p=0){
  })
  render('<div class="lesson-shell stack s24"><div class="between">'+btn('shelf(0)','← '+l('back'),'ghost')+'<b>🔎 '+esc(title)+'</b></div><div class="controls24 levels218">'+LEVELS.map(([z],i)=>btn('rank234('+i+')',z,z===levelFilter?'secondary':'ghost')).join('')+'</div>'+buttons.slice(section*size,(section+1)*size).join('')+'<div class="between">'+(section?btn('collection234('+(section-1)+')','‹','ghost'):'<span></span>')+'<strong>'+(section+1)+' / '+pages+'</strong>'+(section+1<pages?btn('collection234('+(section+1)+')','›','ghost'):'<span></span>')+'</div></div>','studio24')
 }
-function file234(rank,j){
+function file234(rank,j){if(window.Course236&&!(Course236.allowed(LEVELS[rank][0])))return Course236.lock();
  fromShelf=true
  const title=files234[state.target].stories[j][0]
  course={rank,story:j,id:'files234-'+rank+'-'+j,title:[title,title,title],icon:icons234[j],items:[],level:LEVELS[rank][0]}
@@ -526,7 +526,7 @@ function keep235(where,n=0){
 function restore235(){
  const d=last235()
  if(!d)return
- fromShelf=true;levelFilter=d.level;section=0
+ if(window.Course236&&!(d.rank!=null||d.episode>=0?Course236.allowed(d.level):Course236.topic(d.id)))return Course236.lock();fromShelf=true;levelFilter=d.level;section=0
  if(d.rank!=null)file234(d.rank,d.story)
  else{
   course=availableCourse().find(c=>c.id===d.id)
@@ -563,8 +563,8 @@ function search235(){
   let end=start
   for(const r of rows.slice(start,start+5)){
    const b=document.createElement('button');b.className='ghost';b.dir='auto'
-   b.textContent=r.icon+' '+r.name+' · '+r.level
-   b.onclick=()=>{d.close();levelFilter=r.level;fromShelf=true;section=0
+   b.textContent=(window.Course236&&!(r.rank!=null||r.episode>=0?Course236.allowed(r.level):Course236.topic(r.id))?'🔒':r.icon)+' '+r.name+' · '+r.level
+   b.onclick=()=>{d.close();if(window.Course236&&!(r.rank!=null||r.episode>=0?Course236.allowed(r.level):Course236.topic(r.id)))return Course236.lock();levelFilter=r.level;fromShelf=true;section=0
     if(r.rank!=null)return file234(r.rank,r.story)
     course=availableCourse().find(c=>c.id===r.id);prepare(r.episode??-1);intro()}
    out.append(b)
@@ -587,10 +587,10 @@ function shelf(p=0){
  section=p;fromShelf=true;
  const lib=availableCourse(),rows=lib.map((c,i)=>[i,-1,local(c.title)]).filter(([i])=>lib[i].level===levelFilter);
  if(english()&&levelFilter==='A2')rows.unshift(...cases24.map((k,n)=>[lib.findIndex(c=>c.id===(n<4?'hotel':'travel')),n,'🐾 '+k[0]]));
- const saved=last235(),resume=saved?btn('restore235()',esc(l('continue'))+' · '+saved.level+' · '+esc(saved.name),'secondary resume235'):'';const size=Math.min(8,Math.max(2,Math.floor((app.clientHeight-261-(saved?66:0))/75))),pages=Math.ceil(rows.length/size);p=section=Math.min(p,pages-1);
+ if(window.Course236)rows.sort(([a,m],[b,n])=>Number(n>=0||Course236.topic(lib[b].id))-Number(m>=0||Course236.topic(lib[a].id)));const saved=last235(),resume=saved?btn('restore235()',esc(l('continue'))+' · '+saved.level+' · '+esc(saved.name),'secondary resume235'):'';const size=Math.min(8,Math.max(2,Math.floor((app.clientHeight-261-(saved?66:0))/75))),pages=Math.ceil(rows.length/size);p=section=Math.min(p,pages-1);
  render('<div class="lesson-shell stack s24"><div class="between">'+btn('exitShelf()','← '+l('back'),'ghost')+'<b>🎧 '+L(0)+'</b>'+btn('search235()','🔍','ghost')+'</div>'+resume+'<div class="controls24 levels218">'+LEVELS.map(([z],i)=>btn('level('+i+')',z,z===levelFilter?'secondary':'ghost')).join('')+'</div>'+btn('collection234(0)','🔎 '+esc(files234[state.base].rows[0][0])+' →','secondary')+rows.slice(p*size,p*size+size).map(([i,n,label])=>{
  let r=state.studio24?.[idFor(lib[i].id,n)];
- return btn('pick('+i+','+n+')',(r?.finished?'✓ ':n<0?lib[i].icon+' ':'')+esc(label)+(r?.miss.length?' ↻ '+r.miss.length:''),'ghost')
+ return btn('pick('+i+','+n+')',(window.Course236&&n<0&&!Course236.topic(lib[i].id)?'🔒 ':r?.finished?'✓ ':n<0?lib[i].icon+' ':'')+esc(label)+(r?.miss.length?' ↻ '+r.miss.length:''),'ghost')
  }).join('')+'<div class="between">'+(p?btn('shelf('+(p-1)+')','‹','ghost'):'<span></span>')+'<strong>'+(p+1)+' / '+pages+'</strong>'+(p+1<pages?btn('shelf('+(p+1)+')','›','ghost'):'<span></span>')+'</div></div>','studio24')
 }
 
@@ -605,5 +605,5 @@ return {refresh225(){
   if(el&&!el.parentElement.querySelector('.ipa24'))el.insertAdjacentHTML('afterend',ipa(el.textContent))
  }
  app.querySelectorAll('#wordList strong').forEach(el=>{if(!el.parentElement.querySelector('.ipa24'))el.insertAdjacentHTML('afterend',ipa(el.textContent))})
-},restore235,search235,collection234,file234,rank234(i){levelFilter=LEVELS[i][0];collection234(0)},explain,checkRule,example(){speak(notes[noteIndex][5])},pause,deck,word,remember,turn,previous(){sequence=Math.max(0,sequence-1);card()},againWords(){flash=[...book.reviewWords];sequence=0;card()},shelf,exitShelf(){fromShelf=false;home()},level(i){levelFilter=LEVELS[i][0];shelf()},pick(i,n){course=availableCourse()[i];prepare(n);intro()},prepare,open(n){fromShelf=false;prepare(n);intro()},intro,start,retry,answer,next,leave(){if(course?.rank!=null)return collection234(section);if(fromShelf)return shelf(section);showPath(course.id,returnPage)},play(i){stop();speak(i<0?(clip||passage):words[i][0],state.target,i===-2)},stop,line(i){speak(split()[i])},token(el){speak(el.textContent);const hint=app.querySelector('#hint24');hint.innerHTML='<b>'+esc(el.textContent)+'</b>'+ipa(el.textContent)+esc(hintTranslation(el.textContent));hint.style.display='block';clearTimeout(hint._timer);hint._timer=setTimeout(()=>hint.style.display='none',3500)},listenQ(){speak(questions[position][4])},inspect(){return {notes,clip,questions,words,passage,book}}}
+},restore235,search235,collection234,file234,rank234(i){if(window.Course236&&!(Course236.allowed(LEVELS[i][0])))return Course236.lock();levelFilter=LEVELS[i][0];collection234(0)},explain,checkRule,example(){speak(notes[noteIndex][5])},pause,deck,word,remember,turn,previous(){sequence=Math.max(0,sequence-1);card()},againWords(){flash=[...book.reviewWords];sequence=0;card()},shelf,exitShelf(){fromShelf=false;home()},level(i){if(window.Course236&&!(Course236.allowed(LEVELS[i][0])))return Course236.lock();levelFilter=LEVELS[i][0];shelf()},pick(i,n){if(window.Course236&&!(n>=0?Course236.allowed('A2'):Course236.topic(availableCourse()[i].id)))return Course236.lock();course=availableCourse()[i];prepare(n);intro()},prepare,open(n){fromShelf=false;prepare(n);intro()},intro,start,retry,answer,next,leave(){if(course?.rank!=null)return collection234(section);if(fromShelf)return shelf(section);showPath(course.id,returnPage)},play(i){stop();speak(i<0?(clip||passage):words[i][0],state.target,i===-2)},stop,line(i){speak(split()[i])},token(el){speak(el.textContent);const hint=app.querySelector('#hint24');hint.innerHTML='<b>'+esc(el.textContent)+'</b>'+ipa(el.textContent)+esc(hintTranslation(el.textContent));hint.style.display='block';clearTimeout(hint._timer);hint._timer=setTimeout(()=>hint.style.display='none',3500)},listenQ(){speak(questions[position][4])},inspect(){return {notes,clip,questions,words,passage,book}}}
 })();
