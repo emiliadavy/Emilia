@@ -96,3 +96,12 @@ body #app .top220 .companion-nav23{position:static;min-width:0;max-width:none;tr
 body .companion-nav23 button.companion-nav-name23,body #app .top220 button.companion-nav-name23{overflow:hidden;text-overflow:ellipsis;min-width:0;white-space:nowrap;display:block}
 body #app .top220 .scores220{position:static;flex:none}
 @media(max-height:790px){.profile220[open]{gap:5px;padding:12px}.profile220 button{min-height:42px;padding:6px}}
+body #app #paging219[hidden]{display:none!important}
+body #app .tabs219:has(button:nth-child(4)){display:grid;grid-template-columns:1fr 1fr;gap:3px}
+body #app .tabs219 button{min-height:40px;padding:5px 3px}
+body #app .grammar221 .tabs219 button:nth-child(3){background:#514691;color:white}
+body #app .s24 .player221{display:flex;gap:5px;flex-wrap:nowrap}
+body #app .s24 .player221 button{flex:1;min-width:42px;min-height:44px;padding:5px 4px;font-size:18px!important}
+body #app .s24 .player221 button:first-child{flex:3;white-space:nowrap;font-size:16px!important}
+.example221{background:#36355c;border-radius:12px;padding:10px;font-size:20px;line-height:1.35}
+#ruleReply{color:#c6f979}
