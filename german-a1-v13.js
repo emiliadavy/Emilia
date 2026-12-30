@@ -272,7 +272,39 @@ deNouns('weather',`
 ☀️|der Sonnenschein|солнечный свет|sunshine
 🌡️|die Temperatur|температура|temperature
 🧣|die Winterjacke|зимняя куртка|winter coat
-`,[DE_SHOW,DE_SEE]);
+`,[]);
+deGroups('weather','context0',["В разговоре","In conversation"],`
+⛈️|Ein Gewitter kommt.|Надвигается гроза.|A thunderstorm is coming.
+🌈|Ich sehe einen Regenbogen.|Я вижу радугу.|I can see a rainbow.
+🌫️|Der Nebel ist dicht.|Стоит густой туман.|The fog is thick.
+🌪️|Der Sturm ist vorbei.|Буря закончилась.|The storm is over.
+☔|Nimm deinen Regenschirm mit!|Возьми с собой зонт!|Take your umbrella with you!
+🌡️|Das Thermometer zeigt zehn Grad an.|Термометр показывает десять градусов.|The thermometer reads ten degrees.
+☁️|Der Himmel ist grau.|Небо серое.|The sky is grey.
+❄️|Eine Schneeflocke fällt auf meine Hand.|Снежинка падает мне на руку.|A snowflake lands on my hand.
+⚡|Ein Blitz erhellt den Himmel.|Молния освещает небо.|A flash of lightning lights up the sky.
+🥶|Heute Nacht gibt es Frost.|Сегодня ночью будут заморозки.|There will be frost tonight.
+🌧️|Ein Regentropfen fällt auf meine Nase.|Капля дождя падает мне на нос.|A raindrop lands on my nose.
+☀️|Ich liebe den Sonnenschein.|Я люблю солнечную погоду.|I love the sunshine.
+🌡️|Die Temperatur steigt.|Температура растёт.|The temperature is rising.
+🧣|Meine Winterjacke ist warm.|Моя зимняя куртка тёплая.|My winter coat is warm.
+`);
+deGroups('weather','context1',["Вопросы","Questions"],`
+⛈️|Gibt es heute ein Gewitter?|Сегодня будет гроза?|Will there be a thunderstorm today?
+🌈|Siehst du den Regenbogen?|Видишь радугу?|Can you see the rainbow?
+🌫️|Wann verschwindet der Nebel?|Когда рассеется туман?|When will the fog clear?
+🌪️|Ist der Sturm schon vorbei?|Буря уже закончилась?|Is the storm over yet?
+☔|Wem gehört dieser Regenschirm?|Чей это зонт?|Whose umbrella is this?
+🌡️|Wo hängt das Thermometer?|Где висит термометр?|Where is the thermometer hanging?
+☁️|Welche Farbe hat der Himmel?|Какого цвета небо?|What colour is the sky?
+❄️|Warum schmilzt die Schneeflocke?|Почему снежинка тает?|Why is the snowflake melting?
+⚡|Siehst du den Blitz?|Видишь вспышку молнии?|Can you see the flash of lightning?
+🥶|Gibt es morgen früh Frost?|Завтра утром будут заморозки?|Will there be frost tomorrow morning?
+🌧️|Hörst du die Regentropfen auf dem Dach?|Слышишь, как капли дождя стучат по крыше?|Can you hear the raindrops on the roof?
+☀️|Magst du Sonnenschein?|Тебе нравится солнечная погода?|Do you like sunshine?
+🌡️|Wie hoch ist die Temperatur draußen?|Какая температура на улице?|What’s the temperature outside?
+🧣|Brauchst du eine Winterjacke?|Тебе нужна зимняя куртка?|Do you need a winter coat?
+`);
 deNouns('sports',`
 🏐|der Volleyball|волейбольный мяч|volleyball
 🏓|der Schläger|ракетка|racket
@@ -296,7 +328,7 @@ deNouns('phone',`
 🖼️|das Foto|фотография|photo
 🔋|der Akku|аккумулятор|battery
 🔌|das Ladegerät|зарядное устройство|charger
-🎧|der Kopfhörer|наушник|headphone
+🎧|die Kopfhörer|наушники|headphones
 📲|die App|приложение|app
 🖥️|der Bildschirm|экран|screen
 📶|das WLAN|Wi-Fi|Wi-Fi
@@ -304,7 +336,39 @@ deNouns('phone',`
 📧|die E-Mail|электронное письмо|email
 🔔|der Klingelton|мелодия звонка|ringtone
 💾|die Datei|файл|file
-`,[DE_SHOW,DE_FIND]);
+`,[]);
+deGroups('phone','context0',["В разговоре","In conversation"],`
+📱|Mein Handy ist lautlos.|У меня телефон на беззвучном режиме.|My phone is on silent.
+📞|Ich warte auf einen Anruf.|Я жду звонка.|I’m waiting for a call.
+💬|Du hast eine neue Nachricht.|У тебя новое сообщение.|You’ve got a new message.
+🖼️|Das Foto ist unscharf.|Фотография размытая.|The photo is blurry.
+🔋|Mein Akku ist fast leer.|У меня почти разрядился телефон.|My phone battery is nearly flat.
+🔌|Mein Ladegerät ist zu Hause.|Моё зарядное устройство дома.|My charger is at home.
+🎧|Ich höre Musik über Kopfhörer.|Я слушаю музыку в наушниках.|I listen to music through headphones.
+📲|Die App ist kostenlos.|Приложение бесплатное.|The app is free.
+🖥️|Der Bildschirm ist kaputt.|Экран сломан.|The screen is broken.
+📶|Das WLAN funktioniert wieder.|Wi-Fi снова работает.|The Wi-Fi is working again.
+🔑|Ich habe mein Passwort vergessen.|Я не помню свой пароль.|I’ve forgotten my password.
+📧|Die E-Mail ist schon da.|Письмо уже пришло.|The email has already arrived.
+🔔|Das ist mein neuer Klingelton.|Это моя новая мелодия звонка.|That’s my new ringtone.
+💾|Die Datei ist zu groß.|Файл слишком большой.|The file is too big.
+`);
+deGroups('phone','context1',["Вопросы","Questions"],`
+📱|Kann ich dein Handy benutzen?|Можно воспользоваться твоим телефоном?|Can I use your phone?
+📞|Von wem war der Anruf?|Кто звонил?|Who was the call from?
+💬|Hast du meine Nachricht bekommen?|До тебя дошло моё сообщение?|Did you get my message?
+🖼️|Kannst du mir das Foto schicken?|Можешь прислать мне фотографию?|Can you send me the photo?
+🔋|Wie lange hält der Akku?|На сколько хватает заряда батареи?|How long does the battery last?
+🔌|Hast du ein Ladegerät für mich?|У тебя есть для меня зарядка?|Have you got a charger I can use?
+🎧|Wo sind meine Kopfhörer?|Где мои наушники?|Where are my headphones?
+📲|Wie heißt die App?|Как называется приложение?|What’s the app called?
+🖥️|Kannst du meinen Bildschirm sehen?|Видишь мой экран?|Can you see my screen?
+📶|Gibt es hier WLAN?|Здесь есть Wi-Fi?|Is there Wi-Fi here?
+🔑|Wie kann ich mein Passwort ändern?|Как мне изменить пароль?|How can I change my password?
+📧|Kannst du mir eine E-Mail schreiben?|Можешь написать мне по электронной почте?|Can you email me?
+🔔|Wie ändere ich den Klingelton?|Как поменять мелодию звонка?|How do I change the ringtone?
+💾|Kannst du die Datei öffnen?|Можешь открыть файл?|Can you open the file?
+`);
 deNouns('petscare',`
 🐾|das Haustier|домашнее животное|pet
 🦴|der Knochen|косточка|bone
@@ -400,7 +464,7 @@ deAdjectives('shapes',`
 🪨|hart|твёрдый|hard
 `,['Der Gegenstand ist','Предмет','The object is','Ist der Gegenstand','Предмет','Is the object']);
 deNouns('countries',`
-🇩🇪|das Deutschlandlied|гимн Германии|German national anthem
+🇩🇪|das Deutschlandlied|«Песня немцев»|the Song of the Germans
 🗺️|die Landkarte|карта страны|country map
 🏳️|die Flagge|флаг|flag
 🌍|der Kontinent|континент|continent
@@ -414,7 +478,39 @@ deNouns('countries',`
 🌎|die Welt|мир|world
 👤|der Einwohner|житель|resident
 🎫|das Visum|виза|visa
-`,[DE_SHOW,DE_FIND]);
+`,[]);
+deGroups('countries','context0',["В разговоре","In conversation"],`
+🇩🇪|Wir hören das Deutschlandlied.|Мы слушаем «Песню немцев».|We’re listening to the Song of the Germans.
+🗺️|Die Landkarte hängt an der Wand.|Карта висит на стене.|The map is on the wall.
+🏳️|Die Flagge weht im Wind.|Флаг развевается на ветру.|The flag is blowing in the wind.
+🌍|Afrika ist ein Kontinent.|Африка — это континент.|Africa is a continent.
+🏙️|Berlin ist die Hauptstadt von Deutschland.|Берлин — столица Германии.|Berlin is the capital of Germany.
+🗺️|Wir sind an der Grenze.|Мы на границе.|We’re at the border.
+🗣️|Ich lerne eine neue Sprache.|Я учу новый язык.|I’m learning a new language.
+🧳|Mein Reisepass ist noch gültig.|Мой загранпаспорт ещё действителен.|My passport is still valid.
+🏡|Ich vermisse meine Heimat.|Я скучаю по родине.|I miss my homeland.
+🏞️|In diesem Land gibt es viele Seen.|В этой стране много озёр.|There are lots of lakes in this country.
+🏙️|Die Stadt liegt am Meer.|Город находится у моря.|The town is by the sea.
+🌎|Wir reisen um die Welt.|Мы путешествуем по всему миру.|We travel around the world.
+👤|Unser Dorf hat fünfhundert Einwohner.|В нашей деревне пятьсот жителей.|Our village has five hundred inhabitants.
+🎫|Für diese Reise brauche ich ein Visum.|Для этой поездки мне нужна виза.|I need a visa for this trip.
+`);
+deGroups('countries','context1',["Вопросы","Questions"],`
+🇩🇪|Kennst du das Deutschlandlied?|Ты знаешь «Песню немцев»?|Do you know the Song of the Germans?
+🗺️|Kannst du mir das auf der Landkarte zeigen?|Можешь показать мне это на карте?|Can you show me that on the map?
+🏳️|Welche Farben hat die Flagge?|Каких цветов флаг?|What colours are on the flag?
+🌍|Auf welchem Kontinent liegt Brasilien?|На каком континенте находится Бразилия?|Which continent is Brazil in?
+🏙️|Wie heißt die Hauptstadt von Italien?|Как называется столица Италии?|What’s the capital of Italy?
+🗺️|Wie weit ist es bis zur Grenze?|Далеко до границы?|How far is it to the border?
+🗣️|Welche Sprache sprichst du zu Hause?|На каком языке ты говоришь дома?|What language do you speak at home?
+🧳|Hast du deinen Reisepass dabei?|У тебя с собой загранпаспорт?|Have you got your passport with you?
+🏡|Was vermisst du an deiner Heimat?|Чего тебе не хватает вдали от родины?|What do you miss about your homeland?
+🏞️|Aus welchem Land kommst du?|Из какой ты страны?|Which country are you from?
+🏙️|In welcher Stadt wohnst du?|В каком городе ты живёшь?|Which city do you live in?
+🌎|Möchtest du um die Welt reisen?|Хочешь отправиться в кругосветное путешествие?|Would you like to travel around the world?
+👤|Wie viele Einwohner hat die Stadt?|Сколько жителей в городе?|How many people live in the city?
+🎫|Brauche ich ein Visum?|Мне нужна виза?|Do I need a visa?
+`);
 deGroups('countries','places',['Страны и языки','Countries and languages'],`
 🇩🇪|Deutschland|Германия|Germany
 🇦🇹|Österreich|Австрия|Austria
@@ -448,7 +544,39 @@ deNouns('time',`
 ⏰|der Wecker|будильник|alarm clock
 🕰️|die Uhr|часы|clock
 📅|der Termin|встреча по записи|appointment
-`,[DE_SHOW,DE_FIND]);
+`,[]);
+deGroups('time','context0',["В разговоре","In conversation"],`
+⏰|Der Film dauert eine Stunde.|Фильм длится час.|The film lasts an hour.
+⏱️|Ich brauche noch eine Minute.|Мне нужна ещё минута.|I need another minute.
+⏲️|Warte eine Sekunde!|Подожди секунду!|Wait a second!
+📅|Der Tag beginnt früh.|День начинается рано.|The day starts early.
+📆|Wir bleiben eine Woche.|Мы остаёмся на неделю.|We’re staying for a week.
+🗓️|Der Kurs dauert einen Monat.|Курс длится месяц.|The course lasts a month.
+🎆|Ein Jahr hat zwölf Monate.|В году двенадцать месяцев.|There are twelve months in a year.
+🌅|Am Vormittag habe ich Deutschunterricht.|До обеда у меня урок немецкого.|I have a German lesson in the morning.
+🌞|Um zwölf Uhr ist Mittag.|В двенадцать часов дня наступает полдень.|Noon is at twelve o’clock.
+🌇|Am Nachmittag gehe ich schwimmen.|После обеда я иду плавать.|I’m going swimming in the afternoon.
+🌃|In der Nacht ist es still.|Ночью тихо.|It’s quiet at night.
+⏰|Mein Wecker klingelt um sieben.|Мой будильник звонит в семь.|My alarm goes off at seven.
+🕰️|Die Uhr geht fünf Minuten vor.|Часы спешат на пять минут.|The clock is five minutes fast.
+📅|Ich habe morgen einen Termin beim Arzt.|Завтра у меня приём у врача.|I’ve got a doctor’s appointment tomorrow.
+`);
+deGroups('time','context1',["Вопросы","Questions"],`
+⏰|Hast du eine Stunde Zeit?|У тебя есть час свободного времени?|Have you got an hour to spare?
+⏱️|Hast du kurz eine Minute?|У тебя есть минутка?|Have you got a minute?
+⏲️|Kannst du eine Sekunde warten?|Можешь подождать секунду?|Can you wait a second?
+📅|Welcher Tag ist heute?|Какой сегодня день недели?|What day is it today?
+📆|Was machst du nächste Woche?|Что ты делаешь на следующей неделе?|What are you doing next week?
+🗓️|In welchem Monat hast du Geburtstag?|В каком месяце у тебя день рождения?|What month is your birthday in?
+🎆|Wie viele Wochen hat ein Jahr?|Сколько недель в году?|How many weeks are there in a year?
+🌅|Hast du morgen Vormittag Zeit?|У тебя завтра до обеда есть время?|Are you free tomorrow morning?
+🌞|Treffen wir uns um zwölf Uhr mittags?|Встретимся в полдень?|Shall we meet at noon?
+🌇|Kommst du heute Nachmittag vorbei?|Зайдёшь сегодня после обеда?|Are you coming round this afternoon?
+🌃|Wie war deine Nacht?|Как прошла твоя ночь?|How was your night?
+⏰|Auf wie viel Uhr soll ich den Wecker stellen?|На сколько мне поставить будильник?|What time shall I set the alarm for?
+🕰️|Wie spät ist es auf deiner Uhr?|Сколько времени на твоих часах?|What time does your watch say?
+📅|Kann ich den Termin verschieben?|Можно перенести встречу?|Can I reschedule the appointment?
+`);
 deGroups('time','clock',['Который час?','Telling the time'],`
 🕐|Es ist ein Uhr.|Сейчас час.|It is one o'clock.
 🕑|Es ist zwei Uhr fünf.|Сейчас два часа пять минут.|It is five past two.
@@ -502,7 +630,39 @@ deNouns('directionsbasic',`
 🧭|der Westen|запад|west
 🚏|die Ecke|угол|corner
 🚪|der Eingang|вход|entrance
-`,[DE_SHOW,DE_FIND]);
+`,[]);
+deGroups('directionsbasic','context0',["В разговоре","In conversation"],`
+⬅️|Die Post ist auf der linken Seite.|Почта с левой стороны.|The post office is on the left.
+➡️|Das Hotel ist auf der rechten Seite.|Отель с правой стороны.|The hotel is on the right.
+🚦|An der Ampel biegen wir links ab.|На светофоре мы поворачиваем налево.|We turn left at the traffic lights.
+🚸|Wir gehen über den Zebrastreifen.|Мы переходим дорогу по зебре.|We use the zebra crossing.
+🌉|Die Brücke führt über den Fluss.|Мост ведёт через реку.|The bridge crosses the river.
+🛤️|Diese Straße ist sehr schmal.|Эта улица очень узкая.|This street is very narrow.
+🛣️|Bleib auf dem Gehweg!|Оставайся на тротуаре!|Stay on the pavement!
+🏁|Wir sind fast am Ziel.|Мы почти на месте.|We’re nearly there.
+🧭|Wir fahren nach Norden.|Мы едем на север.|We’re heading north.
+🧭|Im Süden ist es wärmer.|На юге теплее.|It’s warmer in the south.
+🧭|Die Sonne geht im Osten auf.|Солнце восходит на востоке.|The sun rises in the east.
+🧭|Die Sonne geht im Westen unter.|Солнце садится на западе.|The sun sets in the west.
+🚏|An der Ecke ist eine Bäckerei.|На углу есть пекарня.|There’s a bakery on the corner.
+🚪|Der Eingang ist hinten.|Вход сзади.|The entrance is at the back.
+`);
+deGroups('directionsbasic','context1',["Вопросы","Questions"],`
+⬅️|Ist die Bank auf der linken Seite?|Банк с левой стороны?|Is the bank on the left?
+➡️|Ist die Schule auf der rechten Seite?|Школа с правой стороны?|Is the school on the right?
+🚦|Muss ich an der Ampel abbiegen?|Мне нужно повернуть на светофоре?|Do I need to turn at the traffic lights?
+🚸|Wo ist der nächste Zebrastreifen?|Где ближайший пешеходный переход?|Where’s the nearest zebra crossing?
+🌉|Müssen wir über die Brücke gehen?|Нам нужно перейти мост?|Do we need to cross the bridge?
+🛤️|Wie heißt diese Straße?|Как называется эта улица?|What’s this street called?
+🛣️|Gibt es hier einen Gehweg?|Здесь есть тротуар?|Is there a pavement here?
+🏁|Wie weit ist es noch bis zum Ziel?|Сколько ещё до места назначения?|How much further is it to our destination?
+🧭|Fährt der Zug nach Norden?|Поезд идёт на север?|Is the train going north?
+🧭|Liegt das Dorf im Süden?|Деревня находится на юге?|Is the village in the south?
+🧭|Gehen wir nach Osten?|Мы идём на восток?|Are we walking east?
+🧭|Liegt der Flughafen im Westen der Stadt?|Аэропорт на западе города?|Is the airport in the west of the city?
+🚏|Treffen wir uns an der Ecke?|Встретимся на углу?|Shall we meet on the corner?
+🚪|Ist das der Haupteingang?|Это главный вход?|Is this the main entrance?
+`);
 deGroups('directionsbasic','route',['Как пройти?','Asking the way'],`
 ⬅️|Geh nach links.|Иди налево.|Go left.
 ➡️|Geh nach rechts.|Иди направо.|Go right.
