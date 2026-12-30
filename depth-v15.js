@@ -633,8 +633,23 @@ const register238={"where do you live": {"ru": ["Где вы живёте?", "Г
   if(k==='where do you live'&&z==='hi')return [pair[0],'आप कहाँ रहती हैं?',pair[1],'तुम कहाँ रहती हो?']
   return pair
  }
+const pairs242=[
+ ['Enchanté(e).','Enchanté.','Enchantée.','ɑ̃.ʃɑ̃.te'],
+ ['Je crois que je me suis perdu(e).','Je crois que je me suis perdu.','Je crois que je me suis perdue.','ʒə kʁwa kə ʒə mə sɥi pɛʁ.dy'],
+ ['Merci de m’avoir invité(e).','Merci de m’avoir invité.','Merci de m’avoir invitée.','mɛʁ.si də ma.vwaʁ ɛ̃.vi.te']
+]
+const spelling242=new Map()
+function applyFrench242(){
+ for(const [raw,m,f,ipa] of pairs242){
+  feminine225.fr[m]=f
+  spelling242.set(raw,m)
+  sounds24.fr[m]=sounds24.fr[f]=ipa
+ }
+}
+applyFrench242()
 function card225(i){
  const text={...i.text},k=key225(text.en)
+ if(spelling242.has(text.fr))text.fr=spelling242.get(text.fr)
  if(hi225[k])text.hi=hi225[k]
  if(split232[text.hi])text.hi=split232[text.hi][0]
  if(k==='my aunt has a daughter'&&['hi'].includes(state.target==='hi'?state.target:state.base))text.en="My aunt (my father’s younger brother’s wife) has a daughter."

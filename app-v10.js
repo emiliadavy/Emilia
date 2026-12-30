@@ -32,7 +32,7 @@ function done(mode){if(active&&active.id!=='__lab'){const k=state.target+':'+act
 function iconButton(text,fn,style='ghost'){return '<button class="'+style+'" onclick="'+fn+'">'+text+'</button>'}
 function header(){document.documentElement.lang=state.base;document.documentElement.dir=state.base==='ar'?'rtl':'ltr';$('header-tools').innerHTML='<button class="pill" onclick="showSettings()">'+lang(state.target)[2]+' '+esc(displayLang(state.target))+' · '+state.level+'</button><button class="pill" onclick="showProgress()">⚡ '+state.xp+' XP</button><button class="header-pulse" onclick="'+(['study','question','reading','speaking','alphabet','alpha','match'].includes(page)?'pulseTip()':'showAvatar()')+'" aria-label="Pulse">'+pulseArt('mini')+'<span>Pulse</span></button>';nav.innerHTML='<div class="inner">'+[['home','🏡','learn','home()'],['words','📚','words','showWords()'],['progress','📈','progress','showProgress()'],['settings','⚙️','settings','showSettings()']].map(([p,e,k,fn])=>'<button class="'+(page===p||p==='words'&&page==='lab'?'active':'')+'" onclick="'+fn+'"><span>'+e+'</span>'+l(k)+'</button>').join('')+'</div>';nav.classList.toggle('hidden',!['home','words','progress','settings','avatar','lab'].includes(page)||!state.configured)}
 const strings225={"near":["Almost · check spelling","Quasi · controlla l’ortografia","Почти! Проверь написание","Casi · revisa la ortografía","Presque · vérifie l’orthographe","Fast · prüfe die Schreibweise","Quase · confira a grafia","差一点，请检查拼写","اقتربت، راجع الإملاء","लगभग सही · वर्तनी जाँचें","惜しい！つづりを確認"],"wrong":["Not quite","Non proprio","Пока неверно","No exactamente","Pas tout à fait","Nicht ganz","Ainda não","还不对","ليست صحيحة","सही नहीं","惜しい"],"retry":["Try again","Riprova","Попробовать ещё раз","Reintentar","Réessayer","Nochmal","Tentar novamente","再试一次","حاول مجددًا","फिर कोशिश करें","もう一度"],"why":["Compare answers","Confronta le risposte","Разбор ответа","Compara respuestas","Comparer les réponses","Antworten vergleichen","Comparar respostas","对照答案","قارن الإجابات","उत्तर की तुलना करें","答えを比べる"],"also":["Also correct","Anche così","Ещё один вариант","Otra opción","Autre réponse","Auch richtig","Outra opção","另一种说法","إجابة أخرى","दूसरा सही उत्तर","別の正解"],"search":["Find a topic","Cerca argomento","Найти тему","Buscar tema","Chercher un thème","Thema suchen","Buscar tema","查找主题","ابحث عن موضوع","विषय खोजें","トピック検索"],"errors":["My mistakes","I miei errori","Мои ошибки","Mis errores","Mes erreurs","Meine Fehler","Meus erros","我的错题","أخطائي","मेरी गलतियाँ","間違い"],"profile":["Learning preferences","Preferenze di studio","Настройки обучения","Preferencias","Préférences","Lerneinstellungen","Preferências","学习设置","تفضيلات التعلم","सीखने की सेटिंग","学習設定"],"pron":["Show pronunciation","Mostra pronuncia","Показывать произношение","Mostrar pronunciación","Afficher la prononciation","Aussprache anzeigen","Mostrar pronúncia","显示读音","إظهار النطق","उच्चारण दिखाएँ","発音を表示"],"voice":["Voice","Voce","Голос","Voz","Voix","Stimme","Voz","语音","الصوت","आवाज़","音声"],"tip":["Study tip","Consiglio","Совет","Consejo","Conseil","Lerntipp","Dica","学习提示","نصيحة","सुझाव","学習のヒント"],"advice":["Listen, repeat and recall the meaning.","Ascolta, ripeti e ricorda il significato.","Послушай, повтори и вспомни перевод.","Escucha, repite y recuerda el significado.","Écoute, répète et retrouve le sens.","Hör zu, wiederhole und erinnere dich an die Bedeutung.","Ouça, repita e lembre o significado.","听一听，跟着读，再回忆意思。","استمع وكرر وتذكر المعنى.","सुनें, दोहराएँ और अर्थ याद करें।","聞いて、繰り返して、意味を思い出そう。"],"forms":["My speech","Come parlo","Как я говорю о себе","Cómo hablo","Mes accords","Meine Sprachform","Minha fala","自称","صيغة المتكلم","मेरे बोलने का रूप","自分の表現"],"male":["Masculine","Maschile","Мужской род","Masculino","Masculin","Maskulin","Masculino","阳性","مذكر","पुल्लिंग","男性形"],"female":["Feminine","Femminile","Женский род","Femenino","Féminin","Feminin","Feminino","阴性","مؤنث","स्त्रीलिंग","女性形"],"both":["Show both","Entrambe","Показать обе формы","Ambas","Les deux","Beide","Ambas","两者","كلاهما","दोनों","両方"],"speech":["Check speech","Verifica la frase","Проверить речь","Comprobar voz","Vérifier la phrase","Sprache prüfen","Verificar fala","检查口语","تحقق من النطق","बोलकर जाँचें","音声チェック"],"consent":["Speech recognition may send audio to your browser’s speech service. Continue?","Il browser può inviare la voce al servizio di riconoscimento. Continuare?","Для распознавания браузер может передать звук своему речевому сервису. Продолжить?","El navegador puede enviar audio a su servicio de voz. ¿Continuar?","Le navigateur peut envoyer le son à son service vocal. Continuer ?","Der Browser kann Audio an seinen Sprachdienst senden. Fortfahren?","O navegador pode enviar áudio ao serviço de voz. Continuar?","浏览器可能会将录音发送到语音服务。继续吗？","قد يرسل المتصفح الصوت إلى خدمة التعرف. هل تريد المتابعة؟","ब्राउज़र ऑडियो को वाक् सेवा को भेज सकता है। जारी रखें?","ブラウザが音声を認識サービスに送信する場合があります。続けますか？"],"install":["Add to Home screen","Aggiungi alla schermata Home","На экран «Домой»","Añadir a pantalla de inicio","Sur l’écran d’accueil","Zum Startbildschirm","Adicionar à tela inicial","添加到主屏幕","إضافة إلى الشاشة الرئيسية","होम स्क्रीन पर जोड़ें","ホーム画面に追加"],"character":["Character","Personaggio","Персонаж","Personaje","Personnage","Figur","Personagem","角色","الشخصية","पात्र","キャラクター"],"chameleon":["Chameleon","Camaleonte","Хамелеон","Camaleón","Caméléon","Chamäleon","Camaleão","变色龙","حرباء","गिरगिट","カメレオン"],"default":["Default appearance","Aspetto iniziale","Исходный вид","Aspecto inicial","Apparence par défaut","Standardaussehen","Aparência inicial","默认外观","المظهر الأساسي","मूल रूप","初期の外見"],"register":["Polite / informal","Formale / informale","Вежливо / неформально","Formal / informal","Soutenu / familier","Höflich / vertraut","Formal / informal","正式和非正式","رسمي وعادي","औपचारिक और अनौपचारिक","丁寧・カジュアル"],"daily":["Everyday speech","Lingua quotidiana","В разговоре","Lenguaje cotidiano","Langue courante","Alltagssprache","Fala cotidiana","日常用语","اللغة اليومية","रोज़मर्रा की भाषा","日常表現"]};
-const assets225={"en":["pron25-en-0.js","pron25-en-1.js","pron25-en-2.js"],"ru":["pron25-ru-3.js","pron25-ru-4.js","pron25-ru-5.js"],"it":["pron25-it-6.js","pron25-it-7.js"],"de":["pron25-de-8.js","pron25-de-9.js"],"es":["pron25-es-10.js","pron25-es-11.js"],"fr":["pron25-fr-12.js","pron25-fr-13.js"],"pt":["pron25-pt-14.js","pron25-pt-15.js"],"hi":["pron25-hi-16.js","pron25-hi-17.js"],"ar":["pron25-ar-18.js","pron25-ar-19.js"],"zh":["pron25-zh-20.js"],"ja":["pron25-ja-21.js","pron25-ja-22.js"],"letter":["voice223-0.js","voice223-1.js","voice223-2.js","voice223-3.js","voice223-4.js","voice223-5.js","voice223-6.js"]};
+const assets225={"en":["pron25-en-0.js?v=242","pron25-en-1.js","pron25-en-2.js"],"ru":["pron25-ru-3.js","pron25-ru-4.js","pron25-ru-5.js"],"it":["pron25-it-6.js","pron25-it-7.js"],"de":["pron25-de-8.js","pron25-de-9.js"],"es":["pron25-es-10.js","pron25-es-11.js"],"fr":["pron25-fr-12.js","pron25-fr-13.js"],"pt":["pron25-pt-14.js","pron25-pt-15.js"],"hi":["pron25-hi-16.js","pron25-hi-17.js"],"ar":["pron25-ar-18.js","pron25-ar-19.js"],"zh":["pron25-zh-20.js"],"ja":["pron25-ja-21.js","pron25-ja-22.js"],"letter":["voice223-0.js","voice223-1.js","voice223-2.js","voice223-3.js","voice223-4.js","voice223-5.js","voice223-6.js"]};
 const loaded225=new Map()
 function loadAssets225(code){
  if(!assets225[code])return Promise.resolve()
@@ -42,6 +42,7 @@ function loadAssets225(code){
   el.onload=resolve;el.onerror=()=>{el.remove();reject(Error(path))}
   el.src='./'+path;document.head.append(el)
  }))).then(()=>{
+  if(code==='fr')applyFrench242()
   if(code===state.target&&!state.hideIPA225)Studio24.refresh225()
  }).catch(()=>loaded225.delete(code))
  loaded225.set(code,p);return p
@@ -307,6 +308,9 @@ function answer225(q,value,choice){
  if(q.fillBlank)return norm(q.answer)===norm(value)
  if(q.kind==='order'){const clean=x=>['zh','ja'].includes(state.target)?norm(x).replace(/\s/g,''):norm(x);return clean(value)===clean(q.answer)}
  const given=canonical(value),accepted=q.kind==='type'?equivalents230(q.item,state.target,q.answer):[q.answer]
+ if(state.target==='fr'&&q.kind==='dictation'){
+  for(const [,m,f] of pairs242)if(q.answer===m||q.answer===f)accepted.push(m,f)
+ }
  if(state.target==='hi'&&q.kind==='type'){
   const original=Object.keys(femaleHi225).find(x=>femaleHi225[x]===q.answer)
   accepted.push(original,femaleHi225[q.answer])
@@ -417,11 +421,84 @@ function startReading(){readReveal=false;readingDone=false;readingCorrect=0;read
 function showReading(){render('<div class="lesson-shell stack"><div class="between"><button class="ghost" onclick="backTopic()">← '+l('back')+'</button><span class="tag">'+l('reading')+'</span></div><div class="card stack"><div class="art" style="min-height:100px;font-size:65px">'+active.icon+'</div><h2>'+l(active.extended?'contextual':'text')+'</h2><div class="readtext" dir="auto">'+esc(readingText(state.target))+'</div><div class="reading-controls"><button class="secondary" onclick="speak(readingText(state.target))">🔊 '+l('listen')+'</button><button class="ghost" onclick="readReveal=!readReveal;showReading()">'+l(readReveal?'hide':'reveal')+'</button></div>'+(readReveal?'<p class="translation" dir="auto">'+esc(readingText(state.base))+'</p>':'<p class="note">'+l(active.extended?'reveal':'textHelp')+'</p>')+'</div><div class="card stack"><h3>'+(readingComprehension&&readingIdx===0?esc(readingComprehension[0]):l('questionMeaning'))+'</h3>'+(readingComprehension&&readingIdx===0?'':'<div class="phrase" dir="auto">'+esc(t(readingItem))+'</div>')+readingOpts.map((a,j)=>'<button class="choice" data-read="'+j+'" onclick="readAnswer('+j+')" '+(readingDone?'disabled':'')+'>'+esc(a)+'</button>').join('')+'<div id="readfeedback" aria-live="polite"></div><button id="readnext" class="primary hidden" onclick="readingNext()">'+l('next')+'</button></div></div>','reading');if(readingDone){$('readnext').classList.remove('hidden')}}
 function readAnswer(j){if(readingDone)return;readingDone=true;const comprehension=readingComprehension&&readingIdx===0;const answer=comprehension?readingComprehension[1]:native(readingItem);const ok=readingOpts[j]===answer;playSound(ok?'correct':'wrong');state.answers++;if(!comprehension)mark(readingItem);if(ok){state.correct++;readingCorrect++;xp(5)}else if(!comprehension)miss(readingItem);save();document.querySelectorAll('[data-read]').forEach((el,k)=>{el.disabled=true;if(readingOpts[k]===answer)el.classList.add('good');else if(k===j)el.classList.add('bad')});$('readfeedback').innerHTML='<p class="feedback '+(ok?'':'bad')+'">'+l(ok?'correct':'wrong')+' '+esc(answer)+'</p>';$('readnext').classList.remove('hidden')}
 function readingNext(){if(!readingDone)return;if(++readingIdx===readingItems.length){done('reading');finishScreen('reading',readingCorrect,readingItems.length);return}readingDone=false;readingItem=readingItems[readingIdx];readingOpts=choices(active.items,readingItem,state.base);showReading()}
-function stopVoice(){if(recording&&recording.state==='recording'){recording.onstop=null;recording.stop()}if(mediaStream){mediaStream.getTracks().forEach(x=>x.stop());mediaStream=null}if(voiceURL){URL.revokeObjectURL(voiceURL);voiceURL=null}recording=null;if(window.speechSynthesis)window.speechSynthesis.cancel()}
+let capture242=0
+function stopVoice(){
+ capture242++
+ abort240()
+ const prior=recording
+ recording=null
+ if(prior){
+  prior.ondataavailable=prior.onstop=prior.onerror=null
+  if(prior.state!=='inactive')try{prior.stop()}catch{}
+ }
+ mediaStream?.getTracks().forEach(x=>x.stop())
+ mediaStream=null
+ if(voiceURL){URL.revokeObjectURL(voiceURL);voiceURL=null}
+ window.speechSynthesis?.cancel()
+}
+function resetCapture242(){
+ if(page!=='speaking')return
+ stopVoice()
+ const button=$('record')
+ if(!button)return
+ button.disabled=false;$('stop').disabled=true;$('speaknext').disabled=false
+ $('audio').removeAttribute('src');$('audio').classList.add('hidden')
+ $('voice-status').textContent=l('recordInfo')
+}
+window.addEventListener('pagehide',resetCapture242)
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&(mediaStream||recognition225||$('record')?.disabled))resetCapture242()
+})
 function startSpeaking(){speakingIndex=0;showSpeaking()}
 function showSpeaking(){stopVoice();const i=active.items[speakingIndex];render(shell(l('speaking'),speakingIndex+1,active.items.length,'<div class="card learn-card stack"><div class="art">'+i.icon+'</div><h2>'+(active.discussion?pathText('answerOut'):l('speakPrompt'))+'</h2><div class="phrase" dir="auto">'+esc(t(i))+'</div><div class="translation" dir="auto">'+esc(native(i))+'</div><div class="row"><button class="secondary" onclick="speakCurrent()">🔊 '+l('listen')+'</button><button class="ghost" onclick="speakCurrent(true)">🐢 '+l('listenSlow')+'</button></div></div><div class="card stack"><div class="voice"><button class="secondary" id="record" onclick="recordVoice()">🎙️ '+l('record')+'</button><button class="ghost" id="stop" onclick="endRecording()" disabled>■ '+l('stop')+'</button></div><div id="voice-status" aria-live="polite" class="note">'+l('recordInfo')+'</div><audio id="audio" controls class="hidden"></audio><p class="note">'+l('playback')+'</p></div><button class="primary full" id="speaknext" onclick="speakNext()">'+(active.discussion?pathText('answered'):l('self'))+' →</button>'),'speaking')}
-async function recordVoice(){if(recording&&recording.state==='recording')return;abort240();const idx=speakingIndex,source=$('record');try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error('unavailable');if(window.speechSynthesis)speechSynthesis.cancel();$('record').disabled=true;const stream=await navigator.mediaDevices.getUserMedia({audio:true});if(page!=='speaking'||idx!==speakingIndex||source!==$('record')){stream.getTracks().forEach(x=>x.stop());return}mediaStream=stream;let chunks=[];recording=new MediaRecorder(stream);recording.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recording.onstop=()=>{stream.getTracks().forEach(x=>x.stop());mediaStream=null;if(page!=='speaking'||idx!==speakingIndex)return;if(voiceURL)URL.revokeObjectURL(voiceURL);voiceURL=URL.createObjectURL(new Blob(chunks,{type:recording.mimeType||'audio/webm'}));$('audio').src=voiceURL;$('audio').classList.remove('hidden');$('voice-status').textContent=l('recorded');$('record').disabled=false;$('stop').disabled=true;$('speaknext').disabled=false};recording.start();$('stop').disabled=false;$('speaknext').disabled=true;$('voice-status').innerHTML='<span class="record-dot">●</span> '+l('record');}catch(e){if(source!==$('record'))return;if(mediaStream){mediaStream.getTracks().forEach(x=>x.stop());mediaStream=null}if($('voice-status'))$('voice-status').textContent=l('micError');if($('record'))$('record').disabled=false;}}
-function endRecording(){if(recording?.state==='recording')recording.stop()}
+async function recordVoice(){
+ const source=$('record')
+ if(!source||source.disabled||page!=='speaking')return
+ abort240();window.speechSynthesis?.cancel();$('audio')?.pause()
+ const token=++capture242
+ const here=()=>token===capture242&&page==='speaking'&&source===$('record')
+ let stream,rec
+ const chunks=[]
+ const release=()=>{
+  stream?.getTracks().forEach(x=>x.stop())
+  if(rec===recording)recording=null
+  if(stream===mediaStream)mediaStream=null
+  if(!here())return
+  source.disabled=false;$('stop').disabled=true;$('speaknext').disabled=false
+ }
+ const fail=()=>{
+  if(rec)rec.onstop=rec.ondataavailable=rec.onerror=null
+  release()
+  if(here())$('voice-status').textContent=l('micError')
+ }
+ source.disabled=true
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({audio:true})
+  if(!here()){release();return}
+  mediaStream=stream;rec=recording=new MediaRecorder(stream)
+  rec.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)}
+  rec.onerror=fail
+  rec.onstop=()=>{
+   release()
+   if(!here())return
+   if(!chunks.length){fail();return}
+   const file=new Blob(chunks,{type:rec.mimeType||chunks[0].type||'audio/webm'})
+   if(voiceURL)URL.revokeObjectURL(voiceURL)
+   voiceURL=URL.createObjectURL(file)
+   $('audio').src=voiceURL;$('audio').classList.remove('hidden')
+   $('voice-status').textContent=l('recorded')
+  }
+  rec.start()
+  $('stop').disabled=false;$('speaknext').disabled=true
+  $('voice-status').innerHTML='<span class="record-dot">●</span> '+l('record')
+ }catch{fail()}
+}
+function endRecording(){
+ if(recording?.state==='recording'){
+  $('stop').disabled=true
+  try{recording.stop()}catch{resetCapture242();$('voice-status').textContent=l('micError')}
+ }
+}
 function speakNext(){mark(active.items[speakingIndex]);xp(2);if(++speakingIndex<active.items.length){showSpeaking();return}stopVoice();done('speaking');finishScreen('speaking',active.items.length)}
 function allItems(){return COURSE.flatMap(c=>c.items)}
 function startReview(){stopVoice();const items=allItems().filter(i=>state.missed[key(i)]);if(!items.length){render('<div class="lesson-shell card stack empty"><h2>'+l('review')+'</h2><p>'+l('noReview')+'</p><button class="primary" onclick="home()">'+l('menu')+'</button></div>','review');return}active=null;const pool=items.length>3?items:[...items,...allItems().filter(x=>!items.includes(x)).slice(0,4-items.length)];startPractice(pool,'review')}
