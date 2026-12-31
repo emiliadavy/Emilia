@@ -75,6 +75,16 @@ function secureOptions225(q){
  q.opts=[...new Set(q.opts)].filter(a=>a===q.answer||!allowed.some(x=>conflict225(a,x,code)))
  if(!q.opts.includes(q.answer))q.opts.push(q.answer)
  if(q.opts.length===1&&q.item&&['translate','listen','reverse','definition'].includes(q.kind)){
+  if(recognitionFirst()){
+   const promptCode=code===state.base?state.target:state.base
+   const pool=availableCourse().find(c=>c.level===(active?.level||state.level)&&c.items.length>=8)
+   for(const i of pool?.items||[]){
+    const option=t(i,code)
+    if(!allowed.some(x=>conflict225(option,x,code))&&!q.opts.includes(option)&&!conflict225(t(i,promptCode),t(q.item,promptCode),promptCode))q.opts.push(option)
+    if(q.opts.length===4)break
+   }
+   if(q.opts.length>1){q.opts=shuffle(q.opts);return}
+  }
   q.kind=q.kind==='listen'?'dictation':'type';q.answer=t(q.item);delete q.opts
  }
 }
@@ -551,7 +561,10 @@ function tile(c){const n=pathProgress(c);return '<button class="topic course-row
 function openTopic(id){showPath(id,0)}
 function showLessonDetail(){stopVoice();if(!active)return;const stats=state.done[state.target+':'+active.id]||{};const stages=[['study','🧠','study','studyDesc','startStudy()'],['practice','✍️','practice','practiceDesc','startPractice()'],['match','🧩','match','matchDesc','startMatch()'],['reading','📖','reading',active.extended?'contextual':'readingDesc','startReading()'],['speaking','🎙️','speaking','speakingDesc','startSpeaking()']];render('<div class="lesson-shell stack"><div class="between"><button class="ghost" onclick="returnToPath()">← '+l('back')+'</button><span class="tag">'+active.level+'</span></div><div class="topic-head"><div class="tile-art">'+active.icon+'</div><div><h1>'+esc(local(active.title))+'</h1></div></div>'+pulseCoach()+'<div class="stage-grid">'+stages.map(([id,e,k,d,fn])=>'<button class="stage-card" onclick="'+fn+'"><span>'+e+'</span><div style="flex:1"><strong>'+l(k)+'</strong></div>'+(stats[id]?'✓':'›')+'</button>').join('')+'</div>'+(active.grammar[0]&&state.target==='en'&&['en','ru','it'].includes(state.base)?'<div class="card"><h3>'+l('grammar')+'</h3><p class="small">'+esc(local(active.grammar))+'</p></div>':'')+'</div>','topic')}
 function allItems(){return availableCourse().flatMap(c=>c.items)}
-function questionSet(items){const beginnerScript=['ja','zh','hi','ar','ru'].includes(state.target)&&['A1','A2'].includes(active?.level||state.level);const qs=baseQuestionSet(items).map(q=>beginnerScript&&['type','cloze','order'].includes(q.kind)?{kind:'reverse',item:q.item,opts:choices(items,q.item,state.target),answer:t(q.item)}:q);items.forEach((i,j)=>{if(!beginnerScript&&j%2===0)qs.push({kind:'dictation',item:i,answer:t(i)});const specific=items.filter(x=>x.icon===i.icon).length===1;if((illustrationIndex(i)!==undefined&&['jacket','scarf','trainers','wallet','shopping trolley','fitting room','receipt'].includes(i.text.en.toLowerCase()))||(specific&&i.icon&&j%2===0&&wordsOf(t(i,'en'),'en').length<=2&&!/[.!?]/.test(t(i,'en'))&&['A1','A2'].includes(active?.level||levelFilter)))qs.push({kind:'picture',item:i,opts:choices(items,i,state.target),answer:t(i)})});return shuffle(qs)}
+function recognitionFirst(){
+ return ['ja','zh','hi','ar','ru'].includes(state.target)&&['A1','A2'].includes(active?.level||state.level||'A1')
+}
+function questionSet(items){const beginnerScript=recognitionFirst();const qs=baseQuestionSet(items).filter(q=>!beginnerScript||!['cloze','order'].includes(q.kind)).map(q=>beginnerScript&&q.kind==='type'?{kind:'reverse',item:q.item,opts:choices(items,q.item,state.target),answer:t(q.item)}:q);items.forEach((i,j)=>{if(!beginnerScript&&j%2===0)qs.push({kind:'dictation',item:i,answer:t(i)});const specific=items.filter(x=>x.icon===i.icon).length===1;if((illustrationIndex(i)!==undefined&&['jacket','scarf','trainers','wallet','shopping trolley','fitting room','receipt'].includes(i.text.en.toLowerCase()))||(specific&&i.icon&&j%2===0&&wordsOf(t(i,'en'),'en').length<=2&&!/[.!?]/.test(t(i,'en'))&&['A1','A2'].includes(active?.level||levelFilter)))qs.push({kind:'picture',item:i,opts:choices(items,i,state.target),answer:t(i)})});return shuffle(qs)}
 function startCheckpoint(){const group=levelTopics().slice(unitPage*TOPICS_PER_PAGE,(unitPage+1)*TOPICS_PER_PAGE);if(!group.length)return;active=null;checkpointKey=state.target+':'+levelFilter+':'+group.map(c=>c.id).join(',');const pool=group.flatMap(c=>shuffle(c.items).slice(0,2));questions=pool.flatMap(i=>{const kinds=questionSet(pool).filter(q=>q.item===i);return shuffle(kinds).slice(0,1)});practiceMode='checkpoint';qi=score=0;showQuestion()}
 function startReview(){stopVoice();const items=Review240.list('review',5);if(!items.length){render('<div class="lesson-shell card stack empty"><h2>Pulse Replay</h2><p>'+l('noReview')+'</p><button class="primary" onclick="home()">'+l('menu')+'</button></div>','review');return}active=null;reviewFailed=new Set();const pool=items.length>3?items:[...items,...allItems().filter(x=>!items.includes(x)).slice(0,4-items.length)];const bank=questionSet(pool);questions=Review240.rounds(items,bank);practiceMode='review';qi=score=0;showQuestion()}
 function nextQuestion(){if(!locked)return;if(++qi<questions.length){showQuestion();return}if(practiceMode==='checkpoint'){let result=Math.round(score/questions.length*100);const best=state.checkpoints[checkpointKey]||0;if(result>=80&&best<80)xp(30);state.checkpoints[checkpointKey]=Math.max(best,result);save()}else if(practiceMode==='review'){Review240.finish(questions,reviewFailed)}else if(practiceMode==='practice'&&active?.items.every(i=>state.practiceSeen[key(i)]))done('practice');finishScreen(practiceMode,score,questions.length)}

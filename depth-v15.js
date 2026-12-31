@@ -753,6 +753,7 @@ function gap15(i,items=[]){
 }
 questionSet=function(items){
  const out=priorQuestions15(items).filter(q=>q.kind!=='cloze'&&!q.fillBlank);
+ if(recognitionFirst())return out;
  for(const i of items){
   const gap=gap15(i,items);if(gap)out.push(gap);
   if(!out.some(q=>q.item===i))out.push({kind:'type',item:i,answer:t(i)});
@@ -767,7 +768,7 @@ openPathGroup=function(id,gid){
  questions=g.items.map((i,j)=>{
   const candidates=bank.filter(q=>q.item===i),gap=candidates.find(q=>q.wholeWord15);
   const desired=['type','order','dictation','reverse'][j%4];
-  return (j%4===0&&gap)||candidates.find(q=>q.kind===desired&&!q.fillBlank)||gap||{kind:'type',item:i,answer:t(i)};
+  return (j%4===0&&gap)||candidates.find(q=>q.kind===desired&&!q.fillBlank)||gap||candidates[0]||{kind:'type',item:i,answer:t(i)};
  });
  qi=score=0;showQuestion();
 };
