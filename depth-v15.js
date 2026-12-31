@@ -656,7 +656,6 @@ function card225(i){
  if(spelling242.has(text.fr))text.fr=spelling242.get(text.fr)
  if(hi225[k])text.hi=hi225[k]
  if(split232[text.hi])text.hi=split232[text.hi][0]
- if(k==='my aunt has a daughter'&&['hi'].includes(state.target==='hi'?state.target:state.base))text.en="My aunt (my father’s younger brother’s wife) has a daughter."
  if(state.speaker225==='f'){
   text.hi=femaleHi225[text.hi]||text.hi
   for(const [code,forms] of Object.entries(feminine225))if(forms[text[code]])text[code]=forms[text[code]]
