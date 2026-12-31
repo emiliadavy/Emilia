@@ -67,7 +67,7 @@ window.Course236=(()=>{
   stopVoice()
   session={target:state.target,from:page}
   const opts=LANGS.filter(a=>a[0]!==state.base).map(([z,name,flag])=>'<option value="'+z+'" '+(z===session.target?'selected':'')+'>'+flag+' '+esc(displayLang(z))+'</option>').join('')
-  render('<section class="lesson-shell stack placement236">'+button('exit()','← '+l('back'))+'<div class="card stack"><h2>'+say(1)+'</h2><select aria-label="'+esc(say(1))+'" class="lang-select" id="target236">'+opts+'</select><strong>'+say(13)+'</strong><p>'+say(2)+'</p><p>'+say(11)+'</p>'+button('beginTest()',({ru:'Начать тест',en:'Start test',it:'Inizia il test',de:'Test starten',fr:'Commencer le test',es:'Empezar el test',pt:'Iniciar o teste',zh:'开始测试',ja:'テストを始める',hi:'टेस्ट शुरू करें',ar:'ابدأ الاختبار'})[state.base]+' →','primary')+'</div></section>','placement')
+  render('<section class="lesson-shell stack placement236">'+button('exit()','← '+l('back'))+'<div class="card stack"><h2>'+say(1)+'</h2><select aria-label="'+esc(say(1))+'" class="lang-select" id="target236">'+opts+'</select>'+button('beginTest()',({ru:'Начать тест',en:'Start test',it:'Inizia il test',de:'Test starten',fr:'Commencer le test',es:'Empezar el test',pt:'Iniciar o teste',zh:'开始测试',ja:'テストを始める',hi:'टेस्ट शुरू करें',ar:'ابدأ الاختبار'})[state.base]+' →','primary')+'</div></section>','placement')
  }
  function exit(){
   const old=session?.from;session=null
@@ -119,7 +119,7 @@ window.Course236=(()=>{
   const s=session;s.finished=true
   const level=levels[Math.max(0,s.passed)]
   const lines=s.counts.map((n,i)=>'<div class="between"><strong>'+levels[i]+'</strong><span>'+s.wins[i]+' / '+n+(s.wins[i]===3?' ✓':'')+'</span></div>').join('')
-  render('<section class="lesson-shell stack placement236"><div class="card stack"><h2>'+say(4)+'</h2><strong class="prompt236">'+lang(s.target)[2]+' '+esc(displayLang(s.target))+' · '+level+'</strong>'+(s.passed<0?'<p>'+say(14)+'</p>':'')+'<b>'+say(10)+'</b>'+lines+'<p>'+say(11)+'</p></div>'+button('accept()',say(5)+' '+level+' →','primary')+button('restart()','↻ '+label(1),'secondary')+'<div class="bottom246">'+button('previous()','← '+label(3))+button('exit()',say(12))+'</div></section>','placement')
+  render('<section class="lesson-shell stack placement236"><div class="card stack"><h2>'+say(4)+'</h2><strong class="prompt236">'+lang(s.target)[2]+' '+esc(displayLang(s.target))+' · '+level+'</strong>'+(s.passed<0?'<p>'+say(14)+'</p>':'')+'<b>'+say(10)+'</b>'+lines+'</div>'+button('accept()',say(5)+' '+level+' →','primary')+button('restart()','↻ '+label(1),'secondary')+'<div class="bottom246">'+button('previous()','← '+label(3))+button('exit()',say(12))+'</div></section>','placement')
  }
  function accept(){
   if(!session?.finished)return
