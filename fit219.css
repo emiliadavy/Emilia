@@ -249,3 +249,13 @@ html body #app .placement236 :is(.bottom246,.top246) button,html body #app .leve
  html body #app .de-foundations .basic-tile :is(small,span){font-size:16px!important;line-height:1.13!important}
  html body #app .de-foundations>div.stack:has(>h1){display:none!important}
 }
+
+html body #app .placement236 button.choice[aria-pressed="false"]:is(:hover,:active,:focus,[aria-pressed]){
+ background:#292d3a!important;border:2px solid #626876!important;color:#f5f6fa!important;box-shadow:none!important;transition:none!important;-webkit-tap-highlight-color:transparent
+}
+html body #app .placement236 button.choice[aria-pressed="true"]{
+ background:#293c32!important;border:2px solid #c8ff6e!important;color:#f5ffea!important;box-shadow:none!important;transition:none!important
+}
+html body #app .placement236 .choice:focus-visible{outline:3px solid #adcfff!important;outline-offset:1px}
+html body #app .placement236 .bottom246:has(.submit248){grid-template-columns:repeat(3,minmax(0,1fr));display:grid}
+#app .submit248:disabled{opacity:.55}
