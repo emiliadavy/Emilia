@@ -158,7 +158,7 @@ showBasics=function(mode=basicMode,p=0){
  })
  const btn=app.querySelector('[onclick="startBasicQuiz()"]')
  btn.textContent=text(2)
- btn.insertAdjacentHTML('afterend','<button class="secondary full" onclick="dictation223()">'+text(3)+'</button>')
+ if(!['ja','zh','hi','ar','ru'].includes(code)||!['A1','A2'].includes(String(state.level||'A1').toUpperCase())) btn.insertAdjacentHTML('afterend','<button class="secondary full" onclick="dictation223()">'+text(3)+'</button>')
 }
 speakBasic=function(j){
  if(basicMode!=='sounds')return oldSpeak(j)
@@ -173,7 +173,7 @@ function begin(type){
  basicQuiz=rounds.map((_,i)=>i);basicIndex=basicScore=0
  showBasicQuestion()
 }
-window.dictation223=()=>begin(true)
+window.dictation223=()=>begin(!(['ja','zh','hi','ar','ru'].includes(state.target)&&['A1','A2'].includes(String(state.level||'A1').toUpperCase())))
 startBasicQuiz=function(){if(basicMode==='sounds')return begin(false);return oldQuiz()}
 window.hear223=function(){const word=rounds[basicIndex][0];if(isEnglish())audio(['word'+word],word);else speak(word,state.target)}
 const clean224=value=>value.trim().normalize('NFC').toLocaleLowerCase().replace(/[\u064B-\u065F\u0670]/g,'')
