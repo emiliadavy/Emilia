@@ -205,7 +205,7 @@ function recognise225(){
  rec.onresult=e=>{
   const results=Array.from(e.results?.[0]||[],r=>r.transcript?.trim()).filter(Boolean)
   if(!results.length){if(recognition225===rec&&el.isConnected)el.textContent=ui225('retry');return}
-  const match=results.find(v=>answer225({kind:'dictation',item:i,answer:t(i)},v,-1))
+  const match=results.find(v=>answer225({kind:'type',item:i,answer:t(i)},v,-1)||answer225({kind:'dictation',item:i,answer:t(i)},v,-1))
   if(recognition225===rec&&el.isConnected)speechFeedback235(el,i,match||results[0],!!match)
  }
  rec.onerror=()=>{if(recognition225===rec&&el.isConnected)el.textContent=ui225('retry')}
@@ -234,7 +234,7 @@ function enhance225(){
  if(page==='question'){
   const q=questions[qi]
   app.querySelectorAll('[data-choice]').forEach(el=>el.lang=lang(['translate','listen'].includes(q.kind)?state.base:state.target)[3])
-  if(q.kind==='reverse')app.querySelector('.phrase')?.setAttribute('lang',state.base)
+  if(['reverse','type','order'].includes(q.kind))app.querySelector('.phrase')?.setAttribute('lang',state.base)
  }
  const fixed={'Voice':'voice','Character':'character','Chameleon':'chameleon','Default appearance':'default','Tap for a study tip':'tip'}
  app.querySelectorAll('button,strong,span,small,h2,label,option').forEach(el=>{
@@ -431,7 +431,7 @@ function startMatch(){
  }
  listen228()
 }
-function drawMatch(message=''){const m=matching;render(shell(l('match'),Math.min(m.complete+1,m.total),m.total,'<div class="card stack"><h2>'+l('matchPrompt')+'</h2><div class="match-grid"><div class="matching">'+m.left.map((i,j)=>'<button class="choice '+(m.selected===j?'selected':'')+'" '+(m.matched.includes(i.id)?'disabled':'')+' onclick="matchLeft('+j+')" dir="auto">'+esc(t(i))+'</button>').join('')+'</div><div class="matching">'+m.right.map((i,j)=>'<button class="choice" '+(m.matched.includes(i.id)?'disabled':'')+' onclick="matchRight('+j+')" dir="auto">'+esc(native(i))+'</button>').join('')+'</div></div><div aria-live="polite" class="muted">'+esc(message)+'</div></div>'),'match')}
+function drawMatch(message=''){const m=matching;render(shell(l('match'),Math.min(m.complete+1,m.total),m.total,'<div class="card stack"><h2>'+l('matchPrompt')+'</h2><div class="match-grid"><div class="matching">'+m.left.map((i,j)=>'<button class="choice '+(m.selected===j?'selected':'')+'" '+(m.matched.includes(i.id)?'disabled':'')+' lang="'+lang(state.target)[3]+'" aria-pressed="'+(m.selected===j)+'" onclick="matchLeft('+j+')" dir="auto">'+esc(t(i))+'</button>').join('')+'</div><div class="matching">'+m.right.map((i,j)=>'<button class="choice" '+(m.matched.includes(i.id)?'disabled':'')+' lang="'+lang(state.base)[3]+'" onclick="matchRight('+j+')" dir="auto">'+esc(native(i))+'</button>').join('')+'</div></div><div aria-live="polite" class="muted">'+esc(message)+'</div></div>'),'match')}
 function matchLeft(j){matching.selected=j;drawMatch()}
 function matchRight(j){const m=matching;if(m.selected===null)return;const a=m.left[m.selected],b=m.right[j];state.answers++;if(a.id!==b.id){playSound('wrong');miss(a);drawMatch(l('wrongPair'));return}playSound('correct');state.correct++;mark(a);if(active?.id!=='__lab')state.matchSeen[key(a)]=true;save();xp(3);m.complete++;m.matched.push(a.id);m.selected=null;if(m.complete===m.total){if(active?.id!=='__lab')done('match');finishScreen('match',m.total);return}drawMatch(l('correct'))}
 let readingItem=null,readingOpts=[],readingDone=false,readingCorrect=0,readingIdx=0,readingItems=[],readingComprehension=null;
