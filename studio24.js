@@ -86,8 +86,8 @@ startReading=function(){
  fromShelf=false;course=c;prepare(-1);intro(false)
 }
 function entry(c){
- const one=n=>{let s=state.studio24?.[idFor(c.id,n)];return btn('open('+n+')',(s?.finished?'✓ ':n<0?'🎧 ':'🐾 ')+(n<0?L(0)+' · '+l('practice'):cases24[n][0])+' →',n<0?'secondary':'ghost')};
- return '<div class="entrance24">'+one(-1)+'</div>'
+
+ return '<div class="entrance24" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+btn('open(-1)',(state.studio24?.[idFor(c.id,-1)]?.finished?'✓ ':'🎧 ')+L(0)).replace('<button ','<button style="grid-column:auto" ')+btn('rule251()',L(4),'ghost')+'</div>'
 }
 const pathOld=showPath;
 showPath=function(id,p=0){pathOld(id,p);const c=findTopic(id);if(!c)return;course=c;returnPage=p;app.querySelector('.path-rows')?.insertAdjacentHTML('beforebegin',entry(c))};
@@ -446,8 +446,17 @@ let currentWord=0,readingPage=0,parts=[],flash=[],sequence=0;
 function tabs(){
  return '<div class="tabs219">'+btn('intro(false)',({ru:'Текст',it:'Testo',fr:'Texte',es:'Texto',de:'Text',pt:'Texto',ar:'النص',hi:'पाठ',ja:'本文',zh:'课文'})[state.base]||'Text','ghost')+btn('deck()',l('words'),'ghost')+(notes.length?btn('explain()',L(4),'ghost'):'')+btn('start()',l('practice'),'secondary')+'</div>'
 }
+const segments251=new Map()
+function chunks251(str){
+ const z=state.target
+ if(typeof Intl.Segmenter==='function'&&['zh','ja','hi'].includes(z)){
+  if(!segments251.has(z))segments251.set(z,new Intl.Segmenter(lang(z)[3],{granularity:'word'}))
+  return Array.from(segments251.get(z).segment(str),v=>v.segment)
+ }
+ return str.match(/[\p{L}\p{M}]+(?:[’'‑-][\p{L}\p{M}]+)*|[^\p{L}\p{M}]+/gu)||[]
+}
 function storyTokens(str){
- return english()?str.split(/([a-z]+(?:[’'][a-z]+)*)/ig).map(w=>sound(w)?'<button class="token24" onclick="Studio24.token(this)">'+esc(w)+'</button>':esc(w)).join(''):esc(str)
+ return chunks251(str).map(w=>/\p{L}/u.test(w)?'<button class="token24" lang="'+lang(state.target)[3]+'" onclick="Studio24.token(this)">'+esc(w)+'</button>':esc(w)).join('')
 }
 function turn(delta=0){
  const box=app.querySelector('#page219');if(!box)return;
@@ -461,7 +470,7 @@ function turn(delta=0){
 }
 function paginate(){
  const box=app.querySelector('#page219');if(!box)return;
- const tokens=['zh','ja'].includes(state.target)?Array.from(passage):passage.match(/\S+\s*/gu)||[passage];
+ const tokens=['zh','ja'].includes(state.target)?chunks251(passage):passage.match(/\S+\s*/gu)||[passage];
  const pager=app.querySelector('#paging219')
  pager.hidden=true;box.innerHTML=storyTokens(passage)
  if(box.scrollHeight<=box.clientHeight+1){parts=[passage];turn();return}
@@ -646,5 +655,5 @@ return {refresh225(){
   if(el&&!el.parentElement.querySelector('.ipa24'))el.insertAdjacentHTML('afterend',ipa(el.textContent))
  }
  app.querySelectorAll('#wordList strong').forEach(el=>{if(!el.parentElement.querySelector('.ipa24'))el.insertAdjacentHTML('afterend',ipa(el.textContent))})
-},restore235,search235,collection234,file234,rank234(i){if(window.Course236&&!(Course236.allowed(LEVELS[i][0])))return Course236.lock();levelFilter=LEVELS[i][0];collection234(0)},explain,checkRule,example(){speak(notes[noteIndex][5])},pause,deck,word,remember,turn,previous(){sequence=Math.max(0,sequence-1);card()},againWords(){flash=[...book.reviewWords];sequence=0;card()},shelf,exitShelf(){fromShelf=false;home()},level(i){if(window.Course236&&!(Course236.allowed(LEVELS[i][0])))return Course236.lock();levelFilter=LEVELS[i][0];shelf()},pick(i,n){if(window.Course236&&!(n>=0?Course236.allowed('A2'):Course236.topic(availableCourse()[i].id)))return Course236.lock();course=availableCourse()[i];prepare(n);intro()},prepare,open(n){fromShelf=false;prepare(n);intro()},intro,start,retry,answer,next,leave(){if(course?.rank!=null)return collection234(section);if(fromShelf)return shelf(section);showPath(course.id,returnPage)},play(i){stop();speak(i<0?(clip||passage):words[i][0],state.target,i===-2)},stop,line(i){speak(split()[i])},token(el){speak(el.textContent);const hint=app.querySelector('#hint24');hint.innerHTML='<b>'+esc(el.textContent)+'</b>'+ipa(el.textContent)+esc(hintTranslation(el.textContent));hint.style.display='block';clearTimeout(hint._timer);hint._timer=setTimeout(()=>hint.style.display='none',3500)},listenQ(){speak(questions[position][4])},inspect(){return {notes,clip,questions,words,passage,book}}}
+},rule251(){fromShelf=false;prepare(-1);if(notes.length)explain();else intro()},restore235,search235,collection234,file234,rank234(i){if(window.Course236&&!(Course236.allowed(LEVELS[i][0])))return Course236.lock();levelFilter=LEVELS[i][0];collection234(0)},explain,checkRule,example(){speak(notes[noteIndex][5])},pause,deck,word,remember,turn,previous(){sequence=Math.max(0,sequence-1);card()},againWords(){flash=[...book.reviewWords];sequence=0;card()},shelf,exitShelf(){fromShelf=false;home()},level(i){if(window.Course236&&!(Course236.allowed(LEVELS[i][0])))return Course236.lock();levelFilter=LEVELS[i][0];shelf()},pick(i,n){if(window.Course236&&!(n>=0?Course236.allowed('A2'):Course236.topic(availableCourse()[i].id)))return Course236.lock();course=availableCourse()[i];prepare(n);intro()},prepare,open(n){fromShelf=false;prepare(n);intro()},intro,start,retry,answer,next,leave(){if(course?.rank!=null)return collection234(section);if(fromShelf)return shelf(section);showPath(course.id,returnPage)},play(i){stop();speak(i<0?(clip||passage):words[i][0],state.target,i===-2)},stop,line(i){speak(split()[i])},token(el){speak(el.textContent,state.target);const hint=app.querySelector('#hint24');hint.innerHTML='<b>'+esc(el.textContent)+'</b>'+ipa(el.textContent)+' '+esc(hintTranslation(el.textContent));hint.style.display='block';clearTimeout(hint._timer);hint._timer=setTimeout(()=>hint.style.display='none',3500)},listenQ(){speak(questions[position][4])},inspect(){return {notes,clip,questions,words,passage,book}}}
 })();

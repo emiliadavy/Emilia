@@ -24,12 +24,12 @@ window.Course236=(()=>{
    state.route236[id]={entry:0,legacy,completed}
    save()
   }
-  const route=state.route236[id],open=new Set(route.legacy),full=new Set(route.completed)
+  const route=state.route236[id],open=new Set(),full=new Set(route.completed)
   const groups=levels.map(level=>lib.filter(c=>c.level===level&&c.id!=='numbers').sort((a,b)=>sequenceRank(a)-sequenceRank(b)))
   const unlocked=new Set(),pending=[]
   let reachable=true
   for(const [index,list] of groups.entries()){
-   if(!reachable){if(list.some(c=>open.has(c.id)))unlocked.add(levels[index]);continue}
+   if(!reachable)break
    unlocked.add(levels[index])
    for(let j=0;j<list.length;j+=TOPICS_PER_PAGE){
     const group=list.slice(j,j+TOPICS_PER_PAGE)
@@ -87,8 +87,8 @@ window.Course236=(()=>{
  }
  function exit(){
   const old=session?.from;session=null
-  if(old==='welcome'||!state.configured)showWelcome()
-  else if(old==='settings')showSettings()
+  if(old==='settings')showSettings()
+  else if(old==='welcome'||!state.configured)showWelcome()
   else home()
  }
  function beginTest(){
@@ -183,7 +183,7 @@ window.Course236=(()=>{
   const welcome=app.querySelector('.welcome-actions')
   if(welcome&&!welcome.querySelector('.test236'))welcome.insertAdjacentHTML('beforeend',button('intro()','🎯 '+esc(say(0)),'ghost test236'))
   if(page==='placement')return
-  const heading=app.querySelector('.dash-heading h1')
+  const heading=app.querySelector('.dash-heading h1,.course-setup h1')
   if(heading)heading.outerHTML=button('intro()','🎯 '+label(4),'ghost leveltest246')
   for(const b of app.querySelectorAll('button[onclick]')){
    const act=b.getAttribute('onclick')
@@ -200,6 +200,8 @@ window.Course236=(()=>{
    }
   }
  }
+ const settings251=showSettings
+ showSettings=function(){tidy();settings251()}
  const oldHome=home,oldPath=showPath,oldGroup=openPathGroup,oldFilter=filterLevel,oldLevel=setLevel,oldBegin=begin,oldCheck=startCheckpoint,oldTarget=setTarget,oldBase=setBase,oldFinish=finishScreen,oldLab=labItems
  const welcomeOld=showWelcome;showWelcome=function(){tidy();welcomeOld()}
  home=function(){tidy();oldHome()}
