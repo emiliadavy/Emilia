@@ -48,6 +48,7 @@ function loadAssets225(code){
  loaded225.set(code,p);return p
 }
 const translit225=(s,c)=> {
+ if(c==='hi'&&window.shortDeckHints255?.hi?.[s])return window.shortDeckHints255.hi[s]
  if(c==='hi'){
   const consonants={क:'k',ख:'kh',ग:'g',घ:'gh',ङ:'ṅ',च:'ch',छ:'chh',ज:'j',झ:'jh',ञ:'ñ',ट:'ṭ',ठ:'ṭh',ड:'ḍ',ढ:'ḍh',ण:'ṇ',त:'t',थ:'th',द:'d',ध:'dh',न:'n',प:'p',फ:'ph',ब:'b',भ:'bh',म:'m',य:'y',र:'r',ल:'l',व:'v',श:'sh',ष:'ṣ',स:'s',ह:'h'}
   const vowels={'ा':'ā','ि':'i','ी':'ī','ु':'u','ू':'ū','ृ':'ri','े':'e','ै':'ai','ो':'o','ौ':'au','्':''}
@@ -72,7 +73,7 @@ function secureOptions225(q){
  if(!q?.opts||q.fillBlank||['order','type','dictation'].includes(q.kind))return
  const code=optionLanguage225(q)
  const allowed=optionValues225(q,code)
- q.opts=[...new Set(q.opts)].filter(a=>a===q.answer||!optionMatches225(q,a,code,allowed))
+ q.opts=[...new Set(q.opts)].filter(a=>a===q.answer||!allowed.some(x=>x&&conflict225(a,x,code)))
  if(!q.opts.includes(q.answer))q.opts.push(q.answer)
  if(q.opts.length===1&&q.item&&['translate','listen','reverse','definition'].includes(q.kind)){
   if(recognitionFirst()){
@@ -280,7 +281,8 @@ function choices(items,i,code){
  const answer=t(i,code),promptCode=code===state.target?state.base:state.target;
  // A mixed-topic/review deck can contain identical prompts with several valid translations.
  // Do not turn another translation of that prompt into a distractor.
- const pool=[...new Set(items.filter(x=>x!==i&&!conflict225(t(x,promptCode),t(i,promptCode),promptCode)).map(x=>t(x,code)).filter(x=>x!==answer&&x))];
+ const promptKey=conflictKey225(t(i,promptCode),promptCode);
+ const pool=[...new Set(items.filter(x=>x!==i&&conflictKey225(t(x,promptCode),promptCode)!==promptKey).map(x=>t(x,code)).filter(x=>x!==answer&&x))];
  return shuffle([answer,...shuffle(pool).slice(0,3)])
 }
 function wordsOf(s,code){if(['zh','hi','ar'].includes(code)&&typeof Intl.Segmenter==='function'){return Array.from(new Intl.Segmenter(lang(code)[3],{granularity:'word'}).segment(s)).filter(x=>x.isWordLike).map(x=>x.segment)}return s.replace(/[!?.,;:。！？，؟]/g,'').trim().split(/\s+/).filter(Boolean)}
@@ -363,10 +365,8 @@ function near225(a,b){
  if(a.length===b.length&&a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2).join('')===b.slice(i+2).join(''))return true
  return a.slice(i+Number(a.length>=b.length)).join('')===b.slice(i+Number(b.length>=a.length)).join('')
 }
-function conflict225(a,b,code){
- const f=x=>canonical225(x,code,true).replace(/\s+(madam|sir|ma’am|महोदया|महोदय|signora|signore|señor|señora|monsieur|madame)$/u,'')
- return f(a)===f(b)
-}
+function conflictKey225(value,code){return canonical225(value,code,true).replace(/\s+(madam|sir|ma’am|महोदया|महोदय|signora|signore|señor|señora|monsieur|madame)$/u,'')}
+function conflict225(a,b,code){return conflictKey225(a,code)===conflictKey225(b,code)}
 function feedback225(q,ok,value,j){
  const box=$('feedback'),alt=ok&&j<0&&norm(value)!==norm(q.answer),near=!ok&&j<0&&near225(value,q.answer)
  const msg=near?ui225('near'):ok?l('correct'):ui225('wrong')
