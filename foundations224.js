@@ -136,9 +136,13 @@ showBasics=function(mode=basicMode,p=0){
   app.querySelectorAll('.basic-tile').forEach((el,j)=>{
    const n=rows[basicPage*6+j]?.[0]
    const value=isEnglish()?british[basicPage*6+j]:numbers[code]?.[n]
+   const prior=el.querySelector('.ipa24');if(state.hideIPA225){prior?.remove();return}
    if(!value)return
-   const ipa=el.querySelector('.ipa24')||document.createElement('span')
-   ipa.className='ipa24';ipa.textContent=['ja','hi','zh','ar'].includes(code)?value:'/'+value+'/'
+   const numberText=rows[basicPage*6+j]?.[1];
+   const entry=Pronunciation256.lookup(code,numberText,value,{authored:true,locale:code==='pt'?'pt-BR':null,roman:['ja','hi','zh','ar'].includes(code)?value:undefined});
+   if(!entry){prior?.remove();return}
+   const ipa=prior||document.createElement('span')
+   ipa.className='ipa24';ipa.textContent=Pronunciation256.format(entry,state.base);ipa.title=Pronunciation256.label(entry,state.base)
    ipa.dir='ltr';ipa.style.cssText='overflow-wrap:anywhere;white-space:normal;line-height:1.15!important'
    if(!ipa.parentNode)el.append(ipa)
    el.style.cssText+=';height:auto;overflow-wrap:anywhere;white-space:normal'

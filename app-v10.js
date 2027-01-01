@@ -43,6 +43,7 @@ function loadAssets225(code){
   el.src='./'+path;document.head.append(el)
  }))).then(()=>{
   if(code==='fr')applyFrench242()
+  Pronunciation256.invalidate(window.sounds24?.[code]);
   if(code===state.target&&!state.hideIPA225)Studio24.refresh225()
  }).catch(()=>loaded225.delete(code))
  loaded225.set(code,p);return p

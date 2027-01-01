@@ -15,6 +15,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: node tests/family-audit.cjs && node tests/answers-audit.cjs
+      - run: node tests/pronunciation-audit.cjs
       - run: pip install playwright
       - run: python -m playwright install --with-deps chromium
       - run: python -u tests/course.py

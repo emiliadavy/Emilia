@@ -14,7 +14,7 @@ const labels={
  hi:['कहानियाँ','पाठ','पहले सुनें','आपने क्या सुना?','व्याकरण','सही','गलत','पाठ पर वापस','गलतियाँ दोहराएँ'],
  ar:['قصص','النص','استمع أولاً','ماذا سمعت؟','القواعد','صحيح','خطأ','إلى النص','مراجعة الأخطاء']};
 const L=n=>(labels[state.base]||labels.en)[n],say=(en,ru,it)=>state.base==='ru'?ru:state.base==='it'?it:en;
-const sound=(s,c=state.target)=>typeof sounds24==='undefined'?'':sounds24[c]?.[s]||sounds24[c]?.[s.toLowerCase()]||'';
+const sound=(s,c=state.target)=>Pronunciation256.rawFor(window.sounds24?.[c],s);
 function fullSound230(s,c){
  const tokens=s.match(/[a-z]+(?:['’][a-z]+)*/gi)
  if(!tokens||/[^a-z’'\s.,?!:;“”"-]/i.test(s))return ''
@@ -23,12 +23,12 @@ function fullSound230(s,c){
 }
 const storyPron233={"hi":{"खिड़की":"khiṛkī","दो तोते":"do tote","शुभ रात्रि":"śubh rātri"},"zh":{"一条鱼":"yì tiáo yú","纸箱":"zhǐxiāng","三只小猫":"sān zhī xiǎomāo"},"ar":{"الهدية":"al-hadiyya","كتاب أحمر":"kitāb aḥmar","أخي":"akhī"},"ja":{"鍵":"kagi","赤いかばん":"akai kaban","部屋の番号":"heya no bangō"},"pt":{"bolo":"/ˈbolu/","uma vela":"/ˈumɐ ˈvɛlɐ/","garçom":"/ɡaʁˈsõ/"},"de":{"Koffer":"/ˈkɔfɐ/","Name":"/ˈnaːmə/","Flughafen":"/ˈfluːkhaːfn̩/"},"it":{"ritornello":"/ritorˈnɛllo/","quaderno":"/kwaˈdɛrno/","a memoria":"/a meˈmɔrja/"},"ru":{"фотографии":"/fətɐˈɡrafʲɪɪ/","двор":"/dvor/","две одинаковые гитары":"/dvʲe ɐdʲɪˈnakəvɨjə ɡʲɪˈtarɨ/"},"fr":{"légende":"/leʒɑ̃d/","archives":"/aʁʃiv/","mairie":"/mɛʁi/"},"es":{"aumento":"/awˈmento/","con consentimiento":"/kon konsentiˈmjento/","pasar por alto":"/paˈsaɾ poɾ ˈalto/"}}
 function ipa(s,c=state.target){if(state.hideIPA225)return '';
- const data=files234[c],number=data?.vocab.indexOf(s)
- const known=course?.rank!=null&&number>=0?(['hi','ja','ar','zh'].includes(c)?data.ipa[number]:'/'+data.ipa[number]+'/'):storyPron233[c]?.[s]
- if(typeof known==='string')return '<span class="ipa24" dir="ltr">'+esc(known)+'</span>'
-
- const p=(c==='hi'?translit225(s,c):c==='ar'?translit225(sound(s,c),c):sound(s,c))||(c==='en'?fullSound230(s,c):'');
- return p?'<span class="ipa24" dir="auto">'+(['zh','ja','hi','ar'].includes(c)?esc(p):'/'+esc(p)+'/')+'</span>':''
+ const data=files234[c],number=data?.vocab.indexOf(s),inStory=page==='studio24';
+ const known=inStory?(course?.rank!=null&&number>=0?data.ipa[number]:storyPron233[c]?.[s]):undefined;
+ const roman=window.shortDeckHints255?.[c]?.[s]||(['hi','ja','ar','zh'].includes(c)?known:undefined);
+ const raw=known&&!roman?known:sound(s,c)||(c==='en'?fullSound230(s,c):'');
+ const entry=Pronunciation256.lookup(c,s,raw,{roman,authored:!!known&&!roman})||(c==='hi'?Pronunciation256.lookup(c,s,'',{roman:translit225(s,c)}):null);
+ return entry?'<span class="ipa24" dir="ltr" data-pron-kind="'+esc(entry.kind)+'" title="'+esc(Pronunciation256.label(entry,state.base))+'" aria-label="'+esc(Pronunciation256.label(entry,state.base)+': '+entry.value)+'">'+esc(Pronunciation256.format(entry,state.base))+'</span>':'';
 }
 const btn=(a,t,cl='secondary')=>'<button class="'+cl+'" onclick="Studio24.'+a+'">'+t+'</button>';
 const oldBasics=showBasics;
@@ -663,11 +663,9 @@ function hintTranslation(s){
  const id=state.base+':'+state.target;if(!dictionary.has(id))dictionary.set(id,new Map(allItems().map(i=>[t(i).toLowerCase(),native(i)])));
  return words.find(w=>w[0].toLowerCase()===s.toLowerCase())?.[1]||dictionary.get(id).get(s.toLowerCase())||''
 }
-return {refresh225(){
- if(page==='study'||app.querySelector('.deck219')||app.querySelector('.flip-card')){
-  const el=app.querySelector('.phrase,.flip-card strong')
-  if(el&&!el.parentElement.querySelector('.ipa24'))el.insertAdjacentHTML('afterend',ipa(el.textContent))
- }
- app.querySelectorAll('#wordList strong').forEach(el=>{if(!el.parentElement.querySelector('.ipa24'))el.insertAdjacentHTML('afterend',ipa(el.textContent))})
+return {pronunciation:ipa,refresh225(){
+ const refresh=el=>{if(!el)return;const next=el.nextElementSibling;if(next?.classList.contains('ipa24'))next.remove();const html=ipa(el.textContent);if(html)el.insertAdjacentHTML('afterend',html)};
+ if(page==='study'||app.querySelector('.deck219')||app.querySelector('.flip-card'))refresh(app.querySelector('.phrase,.flip-card strong'));
+ app.querySelectorAll('#wordList strong').forEach(refresh);
 },rule251(){fromShelf=false;prepare(-1);if(notes.length)explain();else intro()},restore235,search235,collection234,file234,rank234(i){if(window.Course236&&!(Course236.allowed(LEVELS[i][0])))return Course236.lock();levelFilter=LEVELS[i][0];collection234(0)},explain,checkRule,example(){speak(notes[noteIndex][5])},pause,deck,word,remember,turn,previous(){sequence=Math.max(0,sequence-1);card()},againWords(){flash=[...book.reviewWords];sequence=0;card()},shelf,exitShelf(){fromShelf=false;home()},level(i){if(window.Course236&&!(Course236.allowed(LEVELS[i][0])))return Course236.lock();levelFilter=LEVELS[i][0];shelf()},pick(i,n){if(window.Course236&&!(n>=0?Course236.allowed('A2'):Course236.topic(availableCourse()[i].id)))return Course236.lock();course=availableCourse()[i];prepare(n);intro()},prepare,open(n){fromShelf=false;prepare(n);intro()},intro,start,retry,answer,next,leave(){if(course?.rank!=null)return collection234(section);if(fromShelf)return shelf(section);showPath(course.id,returnPage)},play(i){stop();speak(i<0?(clip||passage):words[i][0],state.target,i===-2)},stop,line(i){speak(split()[i])},token(el){speak(el.textContent,state.target);const hint=app.querySelector('#hint24');hint.innerHTML='<b>'+esc(el.textContent)+'</b>'+ipa(el.textContent)+' '+esc(hintTranslation(el.textContent));hint.style.display='block';clearTimeout(hint._timer);hint._timer=setTimeout(()=>hint.style.display='none',3500)},listenQ(){speak(questions[position][4])},inspect(){return {notes,clip,questions,words,passage,book}}}
 })();
