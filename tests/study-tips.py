@@ -1,5 +1,5 @@
 """Real browser regression for optional, localized advice and placement isolation."""
-import http.server, threading, shutil, json, re
+import http.server, threading, shutil, json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -7,7 +7,8 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args): pass
 
 codes=['en','it','ru','es','fr','de','pt','zh','ar','hi','ja']
-bank=json.loads(re.search(r'const bank=(\{[^\n]+\})\n',Path('gate236.js').read_text()).group(1))
+bank,_=json.JSONDecoder().raw_decode(Path('gate236.js').read_text().split('const bank=',1)[1])
+assert set(bank)==set(codes)
 
 with http.server.ThreadingHTTPServer(('127.0.0.1',0), Quiet) as server, sync_playwright() as pw:
     threading.Thread(target=server.serve_forever,daemon=True).start()
@@ -19,6 +20,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), Quiet) as server, sync_pla
     tip=page.locator('#study-tips259')
     for i,base in enumerate(codes):
         target=codes[(i+1)%len(codes)]
+        print('Checking:',base,'→',target,flush=True)
         page.evaluate('([base,target])=>{Object.assign(state,{base,target,level:"A1",configured:true});levelFilter="A1";home()}',[base,target])
         assert tip.count()==0
         # The profile is a separate destination, reachable from the companion.
