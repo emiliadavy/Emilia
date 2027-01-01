@@ -1,0 +1,8 @@
+/* A separate reading window; no answer controls, score or mandatory action. */
+dialog.study-tips259{width:min(420px,92vw);max-height:88dvh;overflow-y:auto;gap:12px;padding:20px;text-align:start}
+dialog.study-tips259 h2{font-size:clamp(20px,5vw,25px);text-align:start;overflow-wrap:anywhere}
+dialog.study-tips259 p{margin:0;line-height:1.55;overflow-wrap:anywhere}
+dialog.study-tips259 #study-tips-desc259{font-size:15px;opacity:.82}
+dialog.study-tips259 .study-tip259{background:#242b45;border:1px solid #49516c;border-radius:14px;padding:14px;font-size:18px;color:#fff;min-height:84px}
+dialog.study-tips259 button{width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+@media(max-height:460px){dialog.study-tips259{gap:7px;padding:12px}}

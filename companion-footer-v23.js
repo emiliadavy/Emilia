@@ -16,6 +16,7 @@ function profile220(stats=false){
  d.innerHTML='<h2>'+esc(stats?l('progress'):p16('title'))+'</h2><div class="score220">'+score220()+'</div>'+
  (stats?'':item('profileForm16(false)','✎  '+rename)+item('showCompanionPicker22()',tr('Change character','Cambia personaggio','Изменить персонажа'))+item("setAvatarTab('appearance')",tr('Outfit and appearance','Abiti e aspetto','Одежда и внешность')))+
  item('showProgress()',l('progress')+' ›')+
+ (stats?'':(window.StudyTips259?.menuItem()||''))+
  (stats?'':item('home()',l('course'))+item('showSettings()',l('settings'))+item('showProfile16(0)',tr('Manage profiles','Gestisci profili','Управление профилями')))+item('',l('continue')+' →','primary')
  document.body.append(d)
  d.onclose=()=>d.remove()

@@ -17,7 +17,9 @@ jobs:
       - run: node tests/family-audit.cjs && node tests/answers-audit.cjs
       - run: node tests/pronunciation-audit.cjs
       - run: node tests/companion-materials.cjs
+      - run: node tests/study-tips.cjs
       - run: pip install playwright
       - run: python -m playwright install --with-deps chromium
+      - run: python -u tests/study-tips.py
       - run: python -u tests/course.py
       - run: python -u tests/companions.py
