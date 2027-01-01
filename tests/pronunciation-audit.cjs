@@ -37,5 +37,12 @@ const matrix=vm.runInContext(`(()=>{
  }}}byTarget[target]={...per,unique:per.unique.size,missingUnique:per.missingUnique.size}}return {stats,byTarget}
 })()`,g);
 assert.equal(matrix.stats.pairs,110);assert.equal(matrix.stats.levels,550);assert.equal(matrix.stats.baseMismatch,0);assert.equal(matrix.byTarget.fr.missing,0);assert.equal(matrix.byTarget.de.missing,0);assert.ok(matrix.stats.cards>240000);
+for(const [code,stats] of Object.entries(matrix.byTarget))assert.equal(stats.missing,0,code+' still has missing readings');
+assert.equal(matrix.stats.missing,0);
+const newRows=require('../pronunciation258.js');let supplementalCount=0;
+for(const [code,rows] of Object.entries(newRows))for(const line of rows.split('\n')){const [text,value]=line.split('|');const entry=P.lookup(code,text);assert.ok(entry,code+': '+text);assert.equal(entry.value,value);assert.equal(entry.approx,true);supplementalCount++}
+assert.equal(supplementalCount,408);console.log('Supplemental authored reading aids:',supplementalCount);
+assert.equal(P.lookup('pt','A irmã do meu pai tem uma filha.').locale,'pt-PT');
+assert.equal(P.lookup('en','The dog hurt its paw.').approx,true);
 assert.equal(vm.runInContext(`state.hideIPA225=true;Studio24.pronunciation('Hallo!','de')`,g),'');
 console.log('Course matrix:',JSON.stringify(matrix));

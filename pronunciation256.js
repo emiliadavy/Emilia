@@ -398,6 +398,8 @@ escola|esˈkɔlɐ`,
  };
  const corrected=Object.fromEntries(Object.entries(edits).map(([code,rows])=>[code,new Map(rows.split('\n').map(row=>{const [text,value]=row.split('|');return [key(text),value]}))]));
  const romanKind={ja:'Rōmaji',zh:'Pinyin',ar:'Romanization',hi:'Romanization'};
+ const more258=typeof Pronunciation258!=='undefined'?Pronunciation258:typeof module!=='undefined'&&module.exports?require('./pronunciation258.js'):{};
+ const supplemental258=Object.fromEntries(Object.entries(more258).map(([code,rows])=>[code,new Map(rows.split('\n').map(row=>{const [text,value]=row.split('|');return [key(text),value]}))]));
  const indexes=new WeakMap();
  function rawFor(data,text){
   if(!data)return '';
@@ -452,6 +454,8 @@ escola|esˈkɔlɐ`,
  function lookup(code,text,raw='',options={}){
   const hit=corrected[code]?.get(key(text));
   if(hit)return {value:hit,kind:romanKind[code]||'IPA',approx:false,locale:code==='pt'?'pt-BR':null};
+  const draft=supplemental258[code]?.get(key(text));
+  if(draft&&(romanKind[code]?roman(draft,code):validIpa(draft)))return {value:draft,kind:romanKind[code]||'IPA',approx:true,locale:code==='pt'?'pt-PT':code==='en'?'en-GB':null};
   // Explicit native-script reading aids are romanizations, never silently presented as IPA.
   if(options.roman){const value=roman(options.roman,code);if(value)return {value,kind:romanKind[code]||'Romanization',approx:true,locale:null}}
   if(code==='ja'||code==='zh'){
