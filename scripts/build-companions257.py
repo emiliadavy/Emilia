@@ -1,76 +1,173 @@
-"""Create material masks for the existing Go Easy character illustrations.
-Run from repository root with Pillow and numpy. Original art is not regenerated.
-Mask IDs: hair=1, skin=2, top/dress=3, bottoms=4, shoes=5, pet bandana=6.
-Each pixel belongs to one material only. Source coordinates refer to 360px tiles.
+"""Generate exclusive, hand-traced garment/hair masks and shaded accessories.
+Coordinates refer to existing 360 px source illustrations. No new character art.
+Mask R=material*32, G=coverage, B=0; one material per pixel.
 """
 import base64, io, re
 from pathlib import Path
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 import numpy as np
-from scipy.ndimage import binary_closing, binary_fill_holes
-N=360
+from scipy.ndimage import binary_dilation, binary_fill_holes, binary_closing
 
+N=360
 def data_image(path):
     m=re.search(r'data:image/webp;base64,([A-Za-z0-9+/=]+)',Path(path).read_text())
     return Image.open(io.BytesIO(base64.b64decode(m[1]))).convert('RGB')
-
 def tile(im,c,r,cols,rows):
     w,h=im.size
     return im.crop((round(c*w/cols),round(r*h/rows),round((c+1)*w/cols),round((r+1)*h/rows))).resize((N,N),Image.Resampling.LANCZOS).convert('RGB')
 legacy=data_image('wardrobe-v12-data.js'); icons=data_image('index.html')
 styles=Image.open('styles-v20.webp'); new=Image.open('avatars-v20.webp'); dog=Image.open('yorkie-v21.webp')
-# Head areas include curls/ears; separate face and neck polygons protect the complexion.
-# Garment/footwear boundaries are traced from each source pose, not guessed by hue alone.
+extra=Image.open('wardrobe-v20-extra.webp')
+# Per-pose silhouettes. Each separate polygon follows a visible seam, including collar
+# and trouser cuffs. Hair extends to the last curl; exact face/neck cutout protects skin.
+# Joints and garment edges intentionally overlap only as far as the visible front layer.
 rows=[
- ('maya0',tile(legacy,0,0,4,2),[(135,5),(255,5),(255,94),(222,99),(214,83),(180,83),(159,105),(134,91)],[(177,30),(196,27),(214,29),(225,42),(223,66),(214,80),(218,99),(190,106),(183,90),(184,76),(176,65)],(140,90,259,170),(150,157,246,298),[(137,288),(250,288),(250,344),(137,344)],[(154,133,182,155),(223,135,245,155),(155,291,180,313),(210,291,238,313)]),
- ('maya1',tile(styles,0,0,5,2),[(146,7),(270,7),(270,94),(233,100),(225,84),(186,84),(168,106),(146,96)],[(186,28),(207,26),(225,29),(236,46),(234,68),(223,81),(232,98),(202,110),(191,91),(194,77),(184,64)],(150,89,270,169),(165,152,256,255),[(158,315),(263,315),(263,350),(158,350)],[(168,144,195,173),(234,145,258,172),(173,246,202,331),(212,246,244,332)]),
- ('maya2',tile(styles,0,1,5,2),[(146,5),(270,5),(270,92),(233,98),(225,81),(186,81),(168,101),(146,91)],[(186,27),(208,24),(227,28),(236,44),(234,65),(223,78),(232,99),(202,110),(192,91),(194,75),(185,62)],(150,88,275,266),None,[(158,315),(263,315),(263,350),(158,350)],[(163,128,196,175),(237,128,261,175),(175,254,203,331),(212,253,244,332)]),
- ('kai0',tile(new,1,0,3,2),[(140,6),(211,6),(211,51),(198,54),(160,54),(140,47)],[(153,28),(187,26),(199,38),(201,58),(191,74),(193,92),(167,98),(162,73),(151,64),(149,46)],(109,79,235,174),(125,162,229,299),[(116,289),(246,289),(246,347),(116,347)],[(122,144,164,185),(208,145,229,174)]),
- ('kai1',tile(styles,3,0,5,2),[(131,6),(204,6),(204,51),(191,53),(154,53),(131,48)],[(145,29),(178,26),(191,38),(193,58),(184,74),(188,94),(158,98),(155,73),(144,63),(141,45)],(105,79,232,174),(118,162,227,300),[(114,290),(236,290),(236,350),(114,350)],[(119,144,159,186),(205,143,224,175)]),
- ('kai2',tile(styles,3,1,5,2),[(133,5),(206,5),(206,49),(191,52),(156,52),(133,46)],[(146,26),(180,25),(192,36),(194,57),(184,72),(188,90),(160,96),(155,71),(144,62),(142,44)],(108,78,228,211),(121,205,225,298),[(113,287),(237,287),(237,350),(113,350)],[(119,143,158,183),(202,142,225,175)]),
+ dict(name='maya0',im=tile(legacy,0,0,4,2),
+  hair=[(133,27),(154,10),(194,6),(226,17),(249,36),(260,69),(251,90),(234,100),(219,99),(211,81),(180,80),(175,96),(152,101),(134,89),(128,60)],
+  face=[(194,31),(201,30),(209,31),(215,35),(220,44),(222,53),(222,59),(225,63),(222,68),(218,72),(211,77),(210,87),(215,96),(214,103),(190,103),(193,91),(194,79),(187,75),(183,70),(180,63),(180,55),(183,48),(188,43),(191,37)],
+  hands=[[(159,143),(176,146),(180,158),(161,160)],[(234,144),(245,148),(245,158),(237,160)]],
+  legs=[[(161,294),(177,294),(174,307),(159,309)],[(210,294),(228,294),(229,308),(212,309)]],
+  top=[[(177,79),(182,79),(190,86),(191,91),(194,111),(195,130),(194,148),(191,171),(169,169),(171,158),(155,155),(141,145),(141,129),(157,103),(168,94),(179,90)],
+       [(212,80),(223,81),(233,88),(228,94),(239,101),(250,119),(255,134),(253,146),(244,157),(235,157),(238,165),(226,170),(220,148),(219,127),(220,106),(216,95),(208,87)]],
+  bottom=[[(168,148),(193,147),(220,147),(238,157),(245,197),(241,262),(238,285),(230,295),(208,295),(202,285),(199,243),(195,212),(191,242),(183,281),(178,296),(155,296),(153,279),(160,244),(159,221),(158,202)]],
+  shoes=[[(161,306),(165,305),(175,305),(180,310),(182,321),(183,336),(146,339),(145,330),(151,318)],[(210,307),(214,305),(224,305),(231,309),(235,316),(244,330),(244,338),(208,337),(208,324)]]),
+ dict(name='maya1',im=tile(styles,0,0,5,2),
+  hair=[(151,38),(161,21),(183,13),(199,10),(218,14),(235,23),(256,38),(265,56),(265,83),(251,96),(233,100),(224,80),(191,80),(188,94),(170,101),(150,84),(148,60)],
+  face=[(206,34),(211,32),(223,33),(229,39),(233,47),(235,55),(236,63),(233,70),(229,74),(222,80),(223,91),(229,99),(222,108),(205,107),(205,92),(207,80),(200,76),(193,70),(190,63),(190,55),(193,47),(198,43),(201,37)],
+  hands=[[(174,151),(184,153),(193,166),(188,175),(174,167)],[(244,150),(254,150),(257,160),(245,175)]],
+  legs=[[(174,246),(199,246),(199,290),(186,326),(175,337),(164,334),(166,312)],[(214,246),(242,246),(239,285),(239,310),(251,334),(233,338),(218,306)]],
+  top=[[(190,80),(203,84),(205,96),(209,123),(207,148),(207,167),(187,166),(181,153),(166,155),(151,143),(153,125),(169,98),(184,93)],
+       [(224,81),(235,81),(243,88),(238,95),(250,104),(262,125),(264,141),(255,157),(245,157),(247,166),(238,169),(228,155),(229,124),(230,107)]],
+  bottom=[[(181,144),(231,144),(244,161),(250,189),(255,225),(259,248),(244,252),(197,252),(169,249),(172,227),(177,190)]],
+  shoes=[[(168,332),(176,335),(183,335),(188,330),(191,323),(192,338),(187,347),(158,348),(159,341)],[(220,324),(226,331),(233,334),(240,335),(246,334),(254,338),(261,345),(258,349),(216,345),(218,331)]]),
+ dict(name='maya2',im=tile(styles,0,1,5,2),
+  hair=[(150,37),(160,20),(180,12),(199,9),(220,13),(236,22),(255,37),(265,57),(266,82),(255,96),(234,100),(224,79),(191,79),(188,94),(170,99),(151,83),(148,60)],
+  face=[(205,32),(211,30),(223,31),(229,37),(233,45),(235,54),(236,62),(232,68),(228,74),(222,78),(222,92),(229,101),(229,108),(205,108),(205,91),(207,79),(200,75),(194,69),(190,61),(190,54),(193,46),(198,42),(201,36)],
+  hands=[[(168,128),(183,129),(185,141),(195,161),(193,176),(185,174),(169,154),(164,140)],[(239,128),(255,130),(259,140),(253,160),(243,174),(240,164),(245,146)]],
+  legs=[[(176,255),(201,255),(200,282),(189,326),(174,340),(163,329),(171,305)],[(214,255),(242,255),(239,282),(239,310),(252,333),(237,339),(220,326)]],
+  top=[[(179,87),(199,88),(203,102),(207,106),(226,109),(231,90),(244,91),(258,115),(259,131),(244,132),(239,144),(239,151),(249,179),(263,227),(270,248),(252,261),(214,266),(189,263),(155,253),(158,237),(174,194),(187,167),(192,151),(183,132),(165,130),(168,111)]],
+  bottom=[],
+  shoes=[[(168,335),(176,337),(183,335),(188,329),(190,323),(192,327),(191,341),(189,347),(160,349),(159,343)],[(217,322),(221,326),(226,331),(233,335),(243,336),(253,340),(258,345),(255,349),(217,346),(216,337)]]),
+ dict(name='kai0',im=tile(new,1,0,3,2),
+  hair=[(135,15),(156,8),(180,9),(200,13),(211,22),(212,36),(204,47),(199,51),(201,60),(194,51),(187,30),(166,33),(160,57),(158,63),(153,62),(153,48),(145,48),(141,39),(134,30)],
+  face=[(169,31),(176,30),(187,31),(194,36),(198,44),(199,50),(202,52),(201,60),(196,65),(189,71),(188,83),(192,91),(181,96),(165,90),(165,73),(157,67),(150,62),(149,54),(151,51),(155,52),(158,59),(161,59),(160,48),(163,43),(166,38)],
+  hands=[[(130,151),(144,149),(152,158),(164,171),(162,187),(151,178),(137,165)],[(215,151),(227,151),(227,165),(218,179),(212,172)]],legs=[],
+  top=[[(155,69),(164,72),(169,82),(175,90),(178,111),(180,132),(177,153),(168,174),(158,172),(155,161),(142,151),(128,154),(115,147),(113,131),(120,107),(134,90),(155,81)],
+       [(188,68),(201,73),(210,80),(211,88),(222,99),(229,120),(233,143),(228,153),(216,153),(220,164),(213,175),(204,174),(202,151),(201,121),(196,99),(191,85)]],
+  bottom=[[(150,156),(212,155),(223,166),(225,200),(221,246),(222,270),(220,294),(191,294),(186,284),(185,236),(180,211),(175,241),(166,278),(165,295),(130,295),(128,279),(137,258),(139,221),(143,191)]],
+  shoes=[[(133,295),(157,295),(160,309),(159,338),(126,345),(123,336),(129,315)],[(190,295),(215,295),(220,312),(234,322),(244,336),(237,345),(188,345),(189,324)]]),
+ dict(name='kai1',im=tile(styles,3,0,5,2),
+  hair=[(132,14),(150,8),(172,9),(190,15),(204,24),(205,38),(197,49),(194,60),(189,54),(186,34),(169,30),(158,34),(154,60),(150,63),(148,50),(140,49),(136,40),(132,32)],
+  face=[(164,32),(170,31),(181,32),(188,38),(191,47),(192,50),(195,53),(194,61),(190,66),(182,72),(182,86),(190,93),(173,96),(160,89),(160,73),(151,68),(144,63),(142,56),(144,51),(148,51),(152,60),(154,59),(153,48),(157,42),(161,38)],
+  hands=[[(125,151),(142,149),(153,164),(158,174),(151,185),(135,174)],[(209,150),(221,151),(222,161),(214,180),(207,171)]],legs=[],
+  top=[[(151,71),(161,74),(171,91),(174,112),(173,144),(168,161),(159,174),(145,170),(144,161),(130,151),(114,157),(108,142),(111,122),(123,100),(145,86)],
+       [(181,72),(193,75),(205,83),(201,89),(214,100),(224,122),(227,140),(224,152),(210,153),(212,165),(210,174),(201,170),(195,149),(195,113),(189,92)]],
+  bottom=[[(143,160),(210,158),(217,173),(220,201),(216,240),(215,272),(214,298),(181,298),(178,280),(178,237),(174,209),(169,235),(159,276),(159,298),(124,298),(121,284),(132,253),(135,215),(139,185)]],
+  shoes=[[(128,299),(151,299),(154,311),(151,343),(119,347),(118,333),(125,314)],[(184,299),(209,299),(211,313),(223,324),(233,338),(227,347),(183,345),(183,328)]]),
+ dict(name='kai2',im=tile(styles,3,1,5,2),
+  hair=[(132,14),(150,8),(175,7),(193,15),(205,24),(206,37),(197,49),(194,59),(188,52),(185,32),(171,28),(159,32),(154,59),(150,62),(148,48),(140,46),(136,38),(132,29)],
+  face=[(164,30),(171,29),(183,31),(189,38),(193,45),(193,50),(195,52),(194,60),(188,65),(181,71),(181,83),(188,90),(176,98),(162,92),(158,73),(151,68),(144,63),(142,55),(145,50),(149,51),(152,59),(154,58),(153,48),(157,42),(160,37)],
+  hands=[[(119,146),(132,143),(144,150),(151,166),(149,179),(133,168),(124,157)],[(207,146),(221,145),(222,158),(214,174),(207,169)]],legs=[],
+  top=[[(152,72),(162,73),(171,87),(179,97),(182,104),(187,84),(203,82),(214,96),(225,121),(226,139),(220,149),(211,149),(211,164),(211,185),(217,207),(191,210),(181,204),(176,183),(169,208),(136,209),(139,187),(143,169),(145,156),(130,145),(116,151),(110,134),(118,111),(130,92),(148,83)]],
+  bottom=[[(141,193),(213,193),(214,225),(210,265),(211,293),(184,293),(180,272),(179,243),(175,211),(169,243),(157,280),(155,293),(127,294),(126,276),(136,241)]],
+  shoes=[[(128,290),(152,290),(154,306),(151,342),(118,347),(119,333),(125,315)],[(184,290),(208,290),(211,310),(223,324),(233,338),(227,346),(183,345),(182,328)]])
 ]
-
-def poly(points):
-    im=Image.new('1',(N,N));ImageDraw.Draw(im).polygon(points,fill=1);return np.array(im,dtype=bool)
-def rect(box):
-    x,y,x2,y2=box;return poly([(x,y),(x2,y),(x2,y2),(x,y2)])
-def material(im,head,face,top,bottom,shoes,limbs):
-    a=np.asarray(im).astype(float);r,g,b=a.transpose(2,0,1);mx=a.max(axis=2);mn=a.min(axis=2);ch=mx-mn
-    # Warm skin pigment; preserve eyes, pupils, brows, shadows and background.
-    warm=(r>g+6)&(g>b+3)&(r>b+22)&(r>75)
-    skinArea=poly(face)
-    for box in limbs:skinArea |= rect(box)
-    skin=skinArea&warm
-    # The hair polygon excludes the complete face region (including facial features).
-    # Foreground test excludes the blue-black background even in dark curls.
-    background=np.median(a[:, :20],axis=(0,1)); distance=np.sqrt(((a-background)**2).sum(axis=2))
-    fg=distance>10
-    hairArea=poly(head)&~poly(face)&~skin
-    hair=hairArea&fg&((r>b+1)|(r>=b*.80)|(mx<17))
-    hair=(hair|binary_fill_holes(binary_closing(hair,iterations=2)))&hairArea
-    # Purple/blue cloth by colour, plus charcoal-grey trousers. Keep beige undershirts,
-    # tan straps, metallic details, skin, and face completely outside the clothing masks.
-    textile=fg&(((b>=r*.82)&(b>=g*.90)&(ch>5))|((mx<120)&(ch<46)))&~warm
-    # Fill small shadow holes in each garment without spilling beyond its traced area.
-    def cloth(area):
-        seed=area&textile
-        return (seed|binary_fill_holes(binary_closing(seed,iterations=2)))&area&~skin
-    mask=np.zeros((N,N),dtype=np.uint8)
-    if bottom:mask[cloth(rect(bottom))]=4
-    mask[cloth(rect(top))]=3
-    # Shoes: explicitly bounded to feet, retaining bare ankles/legs.
-    mask[poly(shoes)&fg&~skin]=5
-    mask[hair]=1;mask[skin]=2
-    return mask
-atlas=Image.new('RGB',(N*4,N*2),'#101525');mat=Image.new('L',atlas.size)
+def polys(points,scale=3):
+    im=Image.new('L',(N*scale,N*scale));d=ImageDraw.Draw(im)
+    for p in points:
+        if p:d.polygon([(round(x*scale),round(y*scale)) for x,y in p],fill=255)
+    return np.asarray(im.resize((N,N),Image.Resampling.LANCZOS)).copy()
+def geometry(row):
+    a=np.asarray(row['im']).astype(float); r,g,b=a.transpose(2,0,1)
+    # A row-dependent background colour prevents recolouring the surrounding canvas.
+    bg=np.median(a[:,:22],axis=1)[:,None,:]
+    diff=np.linalg.norm(a-bg,axis=2)
+    fg=np.clip((diff-10)/13,0,1)
+    # Interior dark fabric is not background. Close tiny gaps in the silhouette
+    # and fill enclosed shadows; use soft foreground alpha only at outer edges.
+    solid=binary_fill_holes(binary_closing(diff>10,iterations=3))
+    garment_fg=np.maximum(fg,solid)
+    warm=(r>g+5)&(g>b+3)&(r>b+17)&(r>55)
+    face=polys([row['face']]); skin_zone=polys([row['face']]+row['hands']+row['legs'])
+    # Protect small skin/ear highlights along the traced hairline without cutting
+    # away the dark locks that surround the face.
+    ear_guards={'kai0':[(146,45),(162,45),(162,64),(146,64)],
+                'kai1':[(139,45),(155,45),(155,63),(139,63)],
+                'kai2':[(139,44),(155,44),(155,63),(139,63)]}
+    near_face=binary_dilation(face>128,iterations=2)
+    if row['name'] in ear_guards:near_face|=polys([ear_guards[row['name']]])>128
+    skin_edge=near_face&warm&(r>110)&(r>g*1.20)
+    hair=polys([row['hair']])*(1-face/255)*(~skin_edge)
+    skin_zone=np.maximum(skin_zone,skin_edge.astype(np.uint8)*255)
+    # Remove brown leather straps from textile zones, but retain purple shadow and
+    # stitching. Pants and shoes are exclusively geometric; preserve dark shadows.
+    top=polys(row['top']); bottom=polys(row['bottom']); shoes=polys(row['shoes'])
+    # For Roland, belt/straps are leather; Emilia's jacket/dress is violet.
+    # Keep the leather straps and belts out of the cloth material.
+    straps={
+      'maya0':[[(166,96),(175,94),(179,102),(173,125),(172,145),(167,145),(164,125)],[(228,95),(233,95),(240,118),(242,134),(238,135),(234,116)]],
+      'maya1':[[(178,96),(185,96),(189,105),(184,130),(181,141),(177,139),(177,120)],[(239,94),(244,99),(249,120),(251,137),(246,136),(243,117)]],
+      'kai0':[[(139,84),(155,81),(163,89),(166,107),(160,121),(153,137),(148,142),(153,116),(151,97),(145,90)],[(211,88),(216,92),(222,109),(222,127),(215,126),(213,108)]],
+      'kai1':[[(134,84),(147,82),(155,88),(158,104),(154,122),(149,139),(143,142),(148,115),(146,96),(141,90)],[(203,87),(209,93),(216,111),(216,128),(211,127),(209,111)]],
+      'kai2':[[(141,149),(209,149),(210,164),(141,164)],[(162,164),(169,164),(166,199),(160,200)]]}
+    leather=polys(straps.get(row['name'],[]))/255
+    if row['name']!='kai2':
+        leather*=((r>b+5)|((a.max(axis=2)<75)&(r>=b*.85)))
+    # Mask the belt on trousers separately, preserving buckle and leather.
+    belt={'maya0':[(172,145),(227,145),(226,156),(172,157)],
+          'maya1':[(187,143),(240,143),(238,154),(187,154)],
+          'kai0':[(162,156),(213,156),(214,170),(162,169)],
+          'kai1':[(157,157),(211,157),(211,169),(157,170)]}
+    top=top*(1-leather)
+    if row['name'] in belt:bottom=bottom*(1-polys([belt[row['name']]])/255)
+    # Explicit front layer order: hair behind collar; top in front of pants; skin
+    # in front of clothing only where traced. Shoes never overlap ankle cuffs.
+    layers=[(4,bottom),(1,hair),(3,top),(2,skin_zone*warm),(5,shoes)]
+    labels=np.zeros((N,N),np.uint8); coverage=np.zeros_like(labels)
+    for label,alpha in layers:
+        alpha=np.rint(alpha*(garment_fg if label in (3,4,5) else fg)).astype(np.uint8)
+        loc=alpha>25
+        labels[loc]=label;coverage[loc]=alpha[loc]
+    return np.dstack((labels*32,coverage,np.zeros_like(labels)))
+atlas=Image.new('RGB',(N*4,N*2),'#101525');mat=Image.new('RGB',atlas.size)
 for i,row in enumerate(rows):
-    name,im,*geo=row; mask=material(im,*geo); x=i%4*N;y=i//4*N
-    atlas.paste(im,(x,y));mat.paste(Image.fromarray(mask*32),(x,y))
-    print(name,{j:int((mask==j).sum()) for j in range(1,6)})
+    x=i%4*N;y=i//4*N; mask=geometry(row)
+    atlas.paste(row['im'],(x,y));mat.paste(Image.fromarray(mask),(x,y))
+    print(row['name'],{j:int((mask[:,:,0]==j*32).sum()) for j in range(1,6)})
 for i,im in enumerate([tile(icons,0,1,2,2),tile(dog,0,0,2,1)],6):
     a=np.asarray(im).astype(float);r,g,b=a.transpose(2,0,1)
-    # Violet scarf fabric only; no changes to fur, scales or eyes.
-    mask=np.zeros((N,N),dtype=np.uint8);mask[(r>g*1.15)&(b>r*1.15)&(b>65)&rect((65,125,280,265))]=6
-    x=i%4*N;y=i//4*N;atlas.paste(im,(x,y));mat.paste(Image.fromarray(mask*32),(x,y))
-    print('pet',i,int((mask==6).sum()))
+    area=polys([[(65,125),(280,125),(280,265),(65,265)]])
+    m=(r>g*1.15)&(b>r*1.15)&(b>65)&(area>128)
+    mask=np.dstack((m.astype(np.uint8)*192,m.astype(np.uint8)*255,np.zeros(m.shape,np.uint8)))
+    x=i%4*N;y=i//4*N;atlas.paste(im,(x,y));mat.paste(Image.fromarray(mask),(x,y))
 atlas.save('companion257.webp',lossless=True,method=6);mat.save('companion257-mask.png',optimize=True)
+
+# These cutouts are pixels from the project's original shaded 3-D accessories,
+# not cartoon vector paths. Trace the band and earcups independently, and both
+# scarf tails. Each source is aligned per pose using facial/neck anchors.
+def cutout(im,points):
+    a=polys(points); arr=np.array(im.convert('RGBA'));arr[:,:,3]=a;arr[a==0,:3]=0;return Image.fromarray(arr)
+# Source atlas poses: 4x2 legacy, 3x2 wardrobe-v20-extra (verify crop below).
+mh=tile(legacy,1,0,4,2); ms=tile(legacy,2,0,4,2)
+kh=tile(extra,1,0,3,2); ks=tile(extra,1,1,3,2)
+# Both band outlines intentionally follow the inner/outer ring, not the hair.
+maya_head=cutout(mh,[[(151,49),(151,40),(155,31),(161,23),(170,18),(181,14),(193,14),(205,17),(215,23),(222,32),(226,42),(227,50),(223,51),(222,41),(218,32),(211,25),(202,21),(192,18),(181,18),(172,22),(164,28),(158,36),(156,47)],
+ [(151,46),(158,45),(164,51),(166,60),(164,69),(160,74),(153,73),(150,68),(149,58)],
+ [(221,45),(227,46),(231,52),(232,62),(230,69),(226,73),(220,72),(217,66),(217,56)]])
+maya_scarf=cutout(ms,[[(170,77),(177,77),(182,86),(193,93),(205,94),(207,79),(214,79),(221,84),(228,94),(230,101),(227,107),(228,119),(231,149),(232,166),(211,170),(203,115),(192,111),(181,104),(173,98),(166,91),(164,85)]])
+kai_head=cutout(kh,[[(144,47),(145,37),(150,28),(159,20),(170,16),(181,16),(193,20),(201,27),(205,37),(207,47),(203,50),(201,38),(196,29),(190,24),(181,21),(171,21),(161,25),(154,32),(149,40),(149,50)],[(145,44),(151,44),(156,50),(158,57),(155,64),(151,68),(144,67),(140,62),(139,54),(141,48)],[(201,44),(207,44),(211,49),(213,57),(211,64),(207,67),(201,66),(198,60),(198,51)]])
+kai_scarf=cutout(ks,[[(155,67),(161,66),(169,72),(174,77),(187,80),(192,72),(197,70),(204,75),(209,83),(211,91),(215,103),(218,128),(220,143),(216,149),(201,149),(193,104),(184,102),(181,109),(180,146),(176,151),(163,151),(160,145),(161,101),(153,94),(145,89),(148,78)]])
+# Source / target anchors (x,y) calibrated to the actual eyes for headphones
+# and neck for scarves. No resizing of the character itself.
+head_anchors=[(199,49),(211,47),(211,46),(175,47),(169,48),(170,46)]
+scarf_anchors=[(199,87),(211,88),(211,86),(175,82),(169,84),(170,80)]
+access=Image.new('RGBA',(N*4,N*3))
+for i in range(6):
+    for option in range(2):
+        layer=(maya_head,maya_scarf)[option] if i<3 else (kai_head,kai_scarf)[option]
+        src=((190,53),(197,88))[option] if i<3 else ((176,47),(180,82))[option]
+        target=(head_anchors,scarf_anchors)[option][i]
+        dx,dy=target[0]-src[0],target[1]-src[1]
+        aligned=Image.new('RGBA',(N,N));aligned.paste(layer,(dx,dy))
+        j=i*2+option;access.paste(aligned,(j%4*N,j//4*N))
+access.save('companion257-accessories.png',optimize=True)

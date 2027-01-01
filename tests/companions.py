@@ -1,5 +1,6 @@
 """Browser and material isolation regression for the companion wardrobe."""
 import http.server, threading, shutil
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args): pass
@@ -32,6 +33,12 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), Quiet) as server, sync_pla
     }''')
     assert result['checks']==31,result
     print('Isolated material checks:',result)
+    # Independent visual landmarks (not derived from the mask labels) and
+    # actual raster accessory coverage/fabric variation in every human pose.
+    landmark_test=Path('tests/wardrobe-landmarks.js').read_text()
+    report=page.evaluate('() => ('+landmark_test+')(Companion257)')
+    assert report['landmarks']>=50 and report['isolations']>=125 and report['accessoryChecks']==12,report
+    print('Wardrobe visual landmarks:',report)
     dialog=page.locator('#companion-picker22')
     page.evaluate('showCompanionPicker22()');dialog.wait_for()
     assert dialog.locator('[data-choice257]').count()==4
