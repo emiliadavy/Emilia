@@ -18,7 +18,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), Quiet) as server, sync_pl
     assert page.evaluate('state.base') == 'hi'
     result = page.evaluate("""() => {
       const codes = LANGS.map(row=>row[0])
-      const stats = {levels:0,cards:0,empty:0,duplicates:0,production:0,missing:0}
+      const stats = {levels:0,topicsTested:0,cards:0,empty:0,duplicates:0,production:0,missing:0}
       for(const base of codes)for(const target of codes){
         if(base===target)continue
         Object.assign(state,{base,target})
@@ -36,14 +36,18 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), Quiet) as server, sync_pl
         }
         for(const level of ['A1','A2','B1','B2','C1']){
           state.level=level
-          active=topics.find(c=>c.level===level&&c.items.length>=5)
-          if(!active)throw Error([base,target,level])
-          const bank=questionSet(active.items.slice(0,8))
+          const candidates=topics.filter(c=>c.level===level&&c.items.length>=5)
+          if(!candidates.length)throw Error([base,target,level])
+          for(const topic of candidates){
+          active=topic
+          stats.topicsTested++
+          const bank=questionSet(active.items)
           for(const q of bank)secureOptions225(q)
           const writing=bank.some(q=>['type','order','dictation'].includes(q.kind))
           if(['ja','zh','hi','ar','ru'].includes(target)&&['A1','A2'].includes(level)){
             if(writing)stats.production++
           }else if(!writing)throw Error('Missing writing '+[base,target,level])
+          }
           stats.levels++
         }
       }
