@@ -69,10 +69,10 @@ const translit225=(s,c)=> {
  return ''
 }
 function secureOptions225(q){
- if(!q?.opts||q.fillBlank||q.kind==='order')return
- const code=['translate','listen'].includes(q.kind)?state.base:state.target
- const allowed=['translate','reverse','listen','definition'].includes(q.kind)?equivalents230(q.item,code,q.answer):[q.answer]
- q.opts=[...new Set(q.opts)].filter(a=>a===q.answer||!allowed.some(x=>conflict225(a,x,code)))
+ if(!q?.opts||q.fillBlank||['order','type','dictation'].includes(q.kind))return
+ const code=optionLanguage225(q)
+ const allowed=optionValues225(q,code)
+ q.opts=[...new Set(q.opts)].filter(a=>a===q.answer||!optionMatches225(q,a,code,allowed))
  if(!q.opts.includes(q.answer))q.opts.push(q.answer)
  if(q.opts.length===1&&q.item&&['translate','listen','reverse','definition'].includes(q.kind)){
   if(recognitionFirst()){
@@ -276,7 +276,13 @@ function startStudy(){studyIndex=0;showStudy()}
 function showStudy(){const item=studyDeck[studyIndex];render(shell(l('study'),studyIndex+1,studyDeck.length,'<div class="card learn-card stack"><div class="art interactive-art" role="button" tabindex="0" onclick="speakCurrent();this.classList.remove(\'art-pop\');void this.offsetWidth;this.classList.add(\'art-pop\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.click()}" aria-label="'+esc(l('listen')+': '+native(item))+'">'+cardIllustration(item)+'<span class="sound-hint">♪</span></div><div class="phrase" dir="auto">'+esc(t(item))+'</div><div class="translation" dir="auto">'+esc(native(item))+'</div><div class="row" style="justify-content:center"><button class="secondary" onclick="speakCurrent()">🔊 '+l('listen')+'</button><button class="ghost" onclick="speakCurrent(true)">🐢 '+l('listenSlow')+'</button><button class="ghost" onclick="speakCurrent(false,true)">🔊 '+lang(state.base)[2]+'</button></div></div><div class="row"><button class="ghost" '+(studyIndex===0?'disabled':'')+' onclick="studyIndex--;showStudy()">‹ '+l('prev')+'</button><button class="primary" onclick="learnNext(true)">'+l('remember')+' →</button></div><button class="ghost full" onclick="learnNext(false)">'+l('again')+'</button>'),'study')}
 function learnNext(known){const i=studyDeck[studyIndex];mark(i);state.studySeen[key(i)]=true;save();scheduleMemory(i,known);if(!known)miss(i);else{xp(2);playSound('correct')};if(++studyIndex<studyDeck.length){showStudy();return}if(active.items.every(x=>state.studySeen[key(x)]))done('study');finishScreen('study',studyDeck.length)}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function choices(items,i,code){const answer=t(i,code),pool=[...new Set(items.map(x=>t(x,code)).filter(x=>x!==answer&&x))];return shuffle([answer,...shuffle(pool).slice(0,3)])}
+function choices(items,i,code){
+ const answer=t(i,code),promptCode=code===state.target?state.base:state.target;
+ // A mixed-topic/review deck can contain identical prompts with several valid translations.
+ // Do not turn another translation of that prompt into a distractor.
+ const pool=[...new Set(items.filter(x=>x!==i&&!conflict225(t(x,promptCode),t(i,promptCode),promptCode)).map(x=>t(x,code)).filter(x=>x!==answer&&x))];
+ return shuffle([answer,...shuffle(pool).slice(0,3)])
+}
 function wordsOf(s,code){if(['zh','hi','ar'].includes(code)&&typeof Intl.Segmenter==='function'){return Array.from(new Intl.Segmenter(lang(code)[3],{granularity:'word'}).segment(s)).filter(x=>x.isWordLike).map(x=>x.segment)}return s.replace(/[!?.,;:。！？，؟]/g,'').trim().split(/\s+/).filter(Boolean)}
 function norm(s){return String(s).normalize('NFC').toLowerCase().replace(/[\p{P}\p{S}]/gu,'').replace(/\s+/g,' ').trim()}
 const definitions={one:'the number 1',two:'the number 2',three:'the number 3',four:'the number 4',five:'the number 5',six:'the number 6',seven:'the number 7',eight:'the number 8',nine:'the number 9',ten:'the number 10',mother:'a female parent',father:'a male parent',sister:'a female sibling',brother:'a male sibling',grandmother:'the mother of a parent',grandfather:'the father of a parent',child:'a young person',dog:'an animal that often barks',cat:'a small pet that often meows',rabbit:'an animal with long ears',bird:'an animal with feathers',fish:'an animal that lives in water',horse:'a large animal people can ride',elephant:'a very large animal with a trunk',apple:'a round fruit with a core',banana:'a long curved yellow fruit',bread:'food made from baked dough',cheese:'food made from milk',milk:'a white drink produced by some animals',coffee:'a drink made from roasted beans',water:'a clear liquid we drink',red:'the colour of a ripe strawberry',blue:'the colour of a clear sky',green:'the colour of grass',black:'the darkest colour',shirt:'clothing worn on the upper body',trousers:'clothing covering both legs',shoes:'things worn on the feet',house:'a building where people live',bed:'a place to sleep',chair:'a seat for one person',door:'a movable entrance to a room',window:'an opening that lets light into a building',kitchen:'a room used to prepare food',bathroom:'a room with facilities for washing',sun:'the star that gives Earth light',rain:'water falling from clouds',tree:'a tall plant with a wooden trunk',flower:'the colourful part of many plants',mountain:'a very high natural landform',sea:'a large body of salt water',park:'a public green space',passport:'an official document used for international travel','boarding pass':'a document that allows you to board a flight',luggage:'bags you take when travelling','departure gate':'the area where passengers board a plane','train station':'a place where trains stop','bus stop':'a place where people catch a bus',map:'a drawing showing streets and places',menu:'a list of food and drinks you may order',starter:'a small dish served before the main course',dessert:'a sweet dish served after a meal',price:'the amount of money something costs',discount:'a reduction in the normal price',size:'how big or small something is'};
@@ -316,14 +322,26 @@ function canonical225(value,code,loose=false){
 function equivalents230(item,code,answer){
  const forms=code==='hi'?femaleHi225:feminine225[code]
  const values=new Set([answer,...(variants230.get(item)?.[code]||[])])
- if(item?.text?.en&&code===state.target){
-  for(const x of address238(key225(item.text.en),code)||[])values.add(x)
+ if(item?.text?.en){
+  const concept=key225(item.text.en)
+  for(const x of address238(concept,code)||[])values.add(x)
+  // The audit specifies these as equivalent greetings, not as different concepts.
+  if(code==='hi'&&concept==='nice to meet you')for(const x of ['आपसे मिलकर अच्छा लगा।','तुमसे मिलकर अच्छा लगा।','तुमसे मिलकर खुशी हुई।'])values.add(x)
  }
  if(forms)for(const [a,b] of Object.entries(forms))if(values.has(a)||values.has(b)){values.add(a);values.add(b)}
  return [...values]
 }
+function optionLanguage225(q){return ['translate','listen'].includes(q.kind)?state.base:state.target}
+function optionValues225(q,code=optionLanguage225(q)){
+ return ['translate','reverse','listen','definition'].includes(q.kind)?equivalents230(q.item,code,q.answer):[q.answer]
+}
+function optionMatches225(q,value,code=optionLanguage225(q),allowed=optionValues225(q,code)){
+ if(value===q.answer)return true
+ if(!['translate','reverse','listen','definition'].includes(q.kind)||q.fillBlank)return false
+ return allowed.some(x=>x&&conflict225(value,x,code))
+}
 function answer225(q,value,choice){
- if(choice>=0)return value===q.answer
+ if(choice>=0)return optionMatches225(q,value)
  const canonical=x=>canonical225(x,state.target,q.kind==='type'&&!q.fillBlank)
  if(q.fillBlank)return norm(q.answer)===norm(value)
  if(q.kind==='order'){const clean=x=>['zh','ja'].includes(state.target)?norm(x).replace(/\s/g,''):norm(x);return clean(value)===clean(q.answer)}
@@ -334,7 +352,6 @@ function answer225(q,value,choice){
  if(state.target==='hi'&&q.kind==='type'){
   const original=Object.keys(femaleHi225).find(x=>femaleHi225[x]===q.answer)
   accepted.push(original,femaleHi225[q.answer])
-  if(q.kind==='type'&&key225(q.item.text.en)==='nice to meet you')accepted.push('आपसे मिलकर अच्छा लगा।','तुमसे मिलकर अच्छा लगा।','तुमसे मिलकर खुशी हुई।')
  }
  return accepted.some(x=>x&&canonical(x)===given)
 }
@@ -394,7 +411,7 @@ function checkAnswer(value,j=-1){
  }
  playSound(ok?'correct':'wrong')
  document.querySelectorAll('[data-choice]').forEach((b,k)=>{
-  if(q.opts[k]===q.answer){b.classList.add('good');b.prepend('✓ ')}
+  if(optionMatches225(q,q.opts[k])){b.classList.add('good');b.prepend('✓ ')}
   else if(k===j){b.classList.add('bad');b.prepend('✗ ')}
   b.disabled=true
  })
