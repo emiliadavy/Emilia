@@ -34,7 +34,7 @@ window.StudyTips259=(()=>{
   const text=d.querySelector('.study-tip259')
   function showNext(){text.textContent=nextTip(code)}
   d.querySelector('[data-study-tip-next]').addEventListener('click',showNext)
-  d.querySelector('[data-study-tip-close]').addEventListener('click',()=>d.close())
+  d.querySelector('[data-study-tip-close]').addEventListener('click',()=>{d.close();d.remove()})
   d.addEventListener('close',()=>d.remove(),{once:true})
   document.body.append(d);showNext();d.showModal()
  }

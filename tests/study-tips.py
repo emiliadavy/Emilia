@@ -42,9 +42,10 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), Quiet) as server, sync_pla
         box=tip.bounding_box()
         assert box['x']>=-1 and box['x']+box['width']<=321
         tip.locator('[data-study-tip-close]').click()
-        assert tip.count()==0
+        tip.wait_for(state='detached')
         assert menu.is_visible()
         menu.evaluate('(d)=>d.close()')
+        page.locator('dialog.profile220').wait_for(state='detached')
         key='goeasy:tips:'+base
         queue=page.evaluate('(key)=>localStorage.getItem(key)',key)
         # No tip, button, or accidental rotation on intro, questions, or result.
@@ -57,14 +58,14 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), Quiet) as server, sync_pla
         assert tip.count()==0
         assert page.locator('dialog.profile220 [data-study-tips-open]').count()==0
         page.locator('dialog.profile220[open]').last.evaluate('(d)=>d.close()')
+        page.locator('dialog.profile220').wait_for(state='detached')
         page.locator('.placement236 .primary').click()
-        for idx in [0,1]:
-            assert page.locator('.placement236 .choice').count()==4
+        for _ in range(6):
+            question=page.locator('.placement236[data-question-id]')
+            assert question.count()==1
             assert tip.count()==0 and page.locator('.tip250,.study-tip259,[data-study-tips-open]').count()==0
-            texts=[x.strip() for x in page.locator('.placement236 .choice').all_text_contents()]
-            wrong=bank[target][idx][2]
-            k=texts.index(wrong)
-            page.evaluate('([idx,k])=>Course236.answer(idx,k)',[idx,k])
+            assert question.locator('.choice[aria-pressed=true]').count()==0
+            question.locator('button[onclick$=",-1)"]').click()
         assert page.locator('button[onclick="Course236.accept()"]').count()==1
         assert page.locator('.tip250,.study-tip259,[data-study-tips-open]').count()==0
         assert page.evaluate('(key)=>localStorage.getItem(key)',key)==queue

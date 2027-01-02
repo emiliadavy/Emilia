@@ -30,6 +30,8 @@ with http.server.ThreadingHTTPServer(('127.0.0.1', 0), Quiet) as server, sync_pl
       Course236.intro()
       Course236.beginTest()
     }""")
+    while page.locator('.placement236[data-kind=written]').count():
+        page.locator('.placement236 button[onclick$=",-1)"]').click()
     choices = page.locator('.choice')
     assert choices.count() >= 2
     assert all(v=='false' for v in choices.evaluate_all("els=>els.map(e=>e.getAttribute('aria-pressed'))"))
