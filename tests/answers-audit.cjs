@@ -20,6 +20,13 @@ check('reverse',{en:'Nice to meet you.',hi:'आपसे मिलकर खु�
 check('translate',{en:'What is your name?',it:'Come si chiama?'},'Come si chiama?',['Come ti chiami?'],['Come stai?'],'it','en');
 check('listen',{en:'I am fine.',hi:'मैं ठीक हूँ।'},'I am fine.',['I’m fine.'],['I am not fine.'],'en','hi');
 check('reverse',{en:'centre',it:'centro'},'centre',['center'],['centres'],'it','en');
+check('reverse',{en:'Good afternoon!',hi:'शुभ दोपहर!'},'शुभ दोपहर!',['नमस्ते!'],['शुभ प्रभात!']);
+check('reverse',{en:'Good evening!',es:'¡Buenas tardes!'},'¡Buenas tardes!',['¡Buenas noches!'],['¡Buenos días!'],'en','es');
+check('reverse',{en:'morning',es:'la mañana'},'la mañana',['mañana'],['la tarde'],'en','es');
+check('reverse',{en:'morning',de:'der Morgen'},'der Morgen',['Morgen'],['Abend'],'en','de');
+check('reverse',{en:'short',hi:'कम लंबाई वाला'},'कम लंबाई वाला',['छोटा'],['लंबा']);
+check('reverse',{en:'Where are my keys?',ja:'私の鍵はどこですか？'},'私の鍵はどこですか？',['鍵はどこですか？'],['猫が寝ています。'],'en','ja');
+
 Object.assign(state,{base:'it',target:'en'});
 const i={text:{en:'a tree',it:'un albero'}};
 assert.equal(answer225({kind:'type',item:i,answer:'a tree'},'tree',-1),true);

@@ -415,4 +415,20 @@ Uma estratégia flexível pode adaptar-se a uma série de desfechos plausíveis.
 لا ينبغي أن يقوض الخلاف الاحترام المتبادل بالضرورة.|lā yanbaghī an yuqawwiḍa al-khilāfu al-iḥtirāma al-mutabādal bi-l-ḍarūra.
 إيجاد أرضية مشتركة لا يتطلب التخلي عن القناعات الراسخة.|ījādu arḍiyya mushtaraka lā yataṭallabu al-takhallī ʿani al-qanāʿāti al-rāsikha.`
 };
+
+// Reviewed card wording, first-pass reading aids (still approximate).
+const reviewed261={
+ "en": "paternal grandmother|pəˈtɜːnəl ˈɡrændmʌðə\npaternal grandfather|pəˈtɜːnəl ˈɡrændfɑːðə\nMy mother's sister's daughter is ten years old.|maɪ ˈmʌðəz ˈsɪstəz ˈdɔːtə ɪz ten jɪəz əʊld",
+ "it": "nonna paterna|ˈnɔnna paˈtɛrna\nnonno paterno|ˈnɔnno paˈtɛrno\nLa figlia della sorella di mia madre ha dieci anni.|la ˈfiʎʎa ˈdella soˈrɛlla di ˈmia ˈmadre a ˈdjɛtʃi ˈanni\nciotola per il cibo|ˈtʃɔtola per il ˈtʃibo\ngarantire una vigilanza effettiva|ɡaranˈtire ˈuna vidʒiˈlantsa effetˈtiva",
+ "ru": "бабушка по отцу|ˈbabʊʂkə pə ɐˈtt͡su\nдедушка по отцу|ˈdʲedʊʂkə pə ɐˈtt͡su\nДочери маминой сестры десять лет.|ˈdotɕɪrʲɪ ˈmamʲɪnəj sʲɪˈstrɨ ˈdʲesʲɪtʲ lʲet\nО, привет!|o prʲɪˈvʲet\nМне в этом слишком тесно.|mnʲe v ˈɛtəm ˈslʲiʂkəm ˈtʲesnə\nзадача к выполнению|zɐˈdatɕə k vɨpɐlˈnʲenʲɪjʊ\nКак ты принимаешь решение, когда две ценности противоречат друг другу?|kak tɨ prʲɪnʲɪˈmajɪʂ rʲɪˈʂenʲɪjɪ kɐɡˈda dvʲe ˈt͡sɛnːəsʲtʲɪ prətʲɪvɐˈrʲetɕət druɡ ˈdruɡʊ",
+ "es": "abuela paterna|aˈbwela paˈterna\nabuelo paterno|aˈbwelo paˈterno\nLa hija de la hermana de mi madre tiene diez años.|la ˈixa de la erˈmana de mi ˈmadre ˈtjene djeθ ˈaɲos\nla mañana|la maˈɲana",
+ "fr": "grand-mère paternelle|ɡʁɑ̃ mɛʁ patɛʁnɛl\ngrand-père paternel|ɡʁɑ̃ pɛʁ patɛʁnɛl\nLa fille de la sœur de ma mère a dix ans.|la fij də la sœʁ də ma mɛʁ a diz ɑ̃\nbol|bɔl",
+ "de": "Großmutter väterlicherseits|ˈɡʁoːsˌmʊtɐ ˈfɛːtɐlɪçɐˌzaɪ̯ts\nGroßvater väterlicherseits|ˈɡʁoːsˌfaːtɐ ˈfɛːtɐlɪçɐˌzaɪ̯ts\nDie Tochter der Schwester meiner Mutter ist zehn Jahre alt.|diː ˈtɔxtɐ deːɐ̯ ˈʃvɛstɐ ˈmaɪ̯nɐ ˈmʊtɐ ɪst tseːn ˈjaːʁə alt\nHi!|haɪ̯\nder Morgen|deːɐ̯ ˈmɔʁɡn̩",
+ "pt": "avó paterna|ɐˈvɔ pɐˈtɛɾnɐ\navô paterno|ɐˈvo pɐˈtɛɾnu\nA filha da irmã da minha mãe tem dez anos.|ɐ ˈfiʎɐ dɐ iɾˈmɐ̃ dɐ ˈmiɲɐ mɐ̃j̃ tɐ̃j̃ dɛz ˈɐnuʃ\nBastante bem, obrigado.|bɐʃˈtɐ̃tɨ bɐ̃j̃ ubɾiˈɡadu\nBastante bem, obrigada.|bɐʃˈtɐ̃tɨ bɐ̃j̃ ubɾiˈɡadɐ\ncaução|kawˈsɐ̃w̃",
+ "zh": "我姨妈的女儿十岁。|wǒ yímā de nǚ’ér shí suì.",
+ "ar": "الجدة من جهة الأب|al-jadda min jihat al-ab\nالجد من جهة الأب|al-jadd min jihat al-ab",
+ "hi": "कम लंबाई वाला|kam lambāī vālā\nबैठक में तय किया गया काम|baiṭhak mẽ tay kiyā gayā kām\nस्वतंत्र रूप से सीखने में सहायता करना|svatantra rūp se sīkhne mẽ sahāyatā karnā",
+ "ja": "父方の祖母|chichikata no sobo\n父方の祖父|chichikata no sofu\n母の姉妹の娘は十歳です。|haha no shimai no musume wa jussai desu.\n私の鍵はどこですか？|watashi no kagi wa doko desu ka?\nうちの猫が寝ています。|uchi no neko ga nete imasu."
+};
+for(const [code,rows] of Object.entries(reviewed261))Pronunciation258[code]=[Pronunciation258[code],rows].filter(Boolean).join("\n");
 if(typeof module!=='undefined'&&module.exports)module.exports=Pronunciation258;

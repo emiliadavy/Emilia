@@ -293,6 +293,7 @@ const definitions252={"it": ["numero", "un genitore di sesso femminile", "un gen
 const keys252=new Map(Object.keys(definitions).map((k,i)=>[k,i]))
 function clue252(item){
  const k=item.text?.en?.trim().toLowerCase(),n=keys252.get(k)
+ if(k==='paternal grandmother'||k==='paternal grandfather')return {"en":["your father’s mother","your father’s father"],"it":["la madre di tuo padre","il padre di tuo padre"],"ru":["мама твоего отца","папа твоего отца"],"es":["la madre de tu padre","el padre de tu padre"],"fr":["la mère de ton père","le père de ton père"],"de":["die Mutter deines Vaters","der Vater deines Vaters"],"pt":["a mãe do teu pai","o pai do teu pai"],"zh":["爸爸的妈妈","爸爸的爸爸"],"ar":["أم أبيك","أبو أبيك"],"hi":["पिता की माँ","पिता के पिता"],"ja":["父のお母さん","父のお父さん"]}[state.target]?.[k==='paternal grandmother'?0:1]||''
  if(n===undefined)return ''
  if(state.target==='en')return definitions[k]
  const row=definitions252[state.target]
@@ -322,11 +323,26 @@ function canonical225(value,code,loose=false){
  if(['ja','zh'].includes(code))s=s.replace(/\s/g,'')
  return s.replace(/[.,!?¿¡…।。！？，؟؛:;"«»“”]/gu,'').replace(/\s+/gu,' ').trim()
 }
+// Context can make these shorter renderings valid. They must not be used
+// as incorrect options just because the study card uses an explicit form.
+const alternates261={
+ 'morning':{es:['mañana'],de:['Morgen']},
+ 'short':{hi:['छोटा','कम लंबाई का']},
+ 'hi there':{de:['Hallo!','Hi!']},
+ 'good afternoon':{hi:['नमस्ते!']},
+ 'good evening':{es:['¡Buenas noches!']},
+ 'where are my keys':{ja:['鍵はどこですか？','私の鍵はどこにありますか？']},
+ 'my cat is sleeping':{ja:['私の猫が寝ています。','猫が寝ています。']},
+ 'food bowl':{it:['ciotola','ciotola per il cibo']},
+ 'bowl':{fr:['gamelle','un bol']}
+}
 function equivalents230(item,code,answer){
  const forms=code==='hi'?femaleHi225:feminine225[code]
  const values=new Set([answer,...(variants230.get(item)?.[code]||[])])
  if(item?.text?.en){
   const concept=key225(item.text.en)
+  for(const x of alternates261[concept]?.[code]||[])values.add(x)
+
   for(const x of address238(concept,code)||[])values.add(x)
   // The audit specifies these as equivalent greetings, not as different concepts.
   if(code==='hi'&&concept==='nice to meet you')for(const x of ['आपसे मिलकर अच्छा लगा।','तुमसे मिलकर अच्छा लगा।','तुमसे मिलकर खुशी हुई।'])values.add(x)
